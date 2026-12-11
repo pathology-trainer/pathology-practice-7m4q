@@ -28,6 +28,10 @@
     return '<p>' + inline(block) + '</p>';
   }).join('');
 
+  function icon(name) {
+    return '<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#' + name + '"></use></svg>';
+  }
+
   function comparison(table) {
     if (!table) return '';
     return '<div class="micro-rk-table" tabindex="0" role="region" aria-label="Сравнительная таблица"><table><thead><tr>' +
@@ -115,13 +119,13 @@
         '<section class="article-section"><h2>Самопроверка</h2>' + q.self_check.map(check =>
           '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
         '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>' +
-        '<div class="micro-rk-nav micro-rk-actions" aria-label="Статус изучения">' +
+        '<div class="micro-rk-nav micro-rk-actions" role="group" aria-label="Статус изучения">' +
         '<button id="micro-rk-reviewed" type="button" class="btn secondary" aria-pressed="' + (current === 'studied') + '">Изучено</button>' +
         '<button id="micro-rk-repeat" type="button" class="btn secondary" aria-pressed="' + (current === 'review') + '">На повторение</button></div>' +
         '<p id="micro-rk-status" role="status">' + message + '</p>' +
-        '<nav class="micro-rk-nav" aria-label="Соседние вопросы">' +
-          (q.number > 1 ? link((q.number - 1) + '/' + mode, '← Предыдущий', 'btn secondary') : '') +
-          (q.number < questions.length ? link((q.number + 1) + '/' + mode, 'Следующий →', 'btn') : '') +
+        '<nav class="micro-rk-nav micro-rk-neighbors" aria-label="Соседние вопросы">' +
+          (q.number > 1 ? link((q.number - 1) + '/' + mode, icon('arrow-left') + 'Предыдущий', 'btn secondary') : '') +
+          (q.number < questions.length ? link((q.number + 1) + '/' + mode, 'Следующий' + icon('arrow-right'), 'btn micro-rk-next') : '') +
         '</nav></article>';
 
       const study = main.querySelector('#micro-rk-reviewed');
