@@ -57,21 +57,21 @@
     }
 
     function resumeCard() {
-      const active = trainerData.latest();
-      if (!active) return `<section class="resume">
-        <div class="resume-copy"><span class="tag active">${mintIcon('book')}Подготовка</span><h2>Выберите, с чего начать</h2><p>Выберите тест или учебный материал</p></div>
-        <a class="btn" href="#catalog" data-view="catalog">Выбрать курс${mintIcon('arrow-right')}</a></section>`;
-
-      const { number, session } = active;
-      const total = session.ids.length;
-      const index = Number.isInteger(session.index) ? Math.min(total - 1, Math.max(0, session.index)) : 0;
-      const answered = Object.values(session.answers || {}).filter(answer => answer?.checked).length;
-      const percent = Math.round(Math.min(total, answered) * 100 / total);
-      const mode = { training: 'Тренировка', exam: 'Экзамен', mistakes: 'Работа над ошибками' }[session.mode] || 'Подготовка';
-      return `<section class="resume">
-        <div class="resume-copy"><span class="tag active">${mintIcon('bookmark')}Сохранённая попытка</span><h2>Патология · РК ${number}</h2><p>${mode} · вопрос ${index + 1} из ${total}</p>
-          <div class="progressline"><progress class="mint-track" max="100" value="${percent}" aria-label="Доля проверенных ответов"></progress><span>${percent}%</span></div></div>
-        <a class="btn" href="rk${number}.html?mode=resume">Продолжить${mintIcon('arrow-right')}</a></section>`;
+      const recent = learningActivity.recent();
+      if (!recent.length) return '';
+      return `<section class="recent-learning" aria-labelledby="recent-learning-heading">
+        <div class="rowhead"><h2 id="recent-learning-heading">Продолжить обучение</h2></div>
+        <ul class="recent-learning-list">${recent.map(activity => {
+          const { progress } = activity;
+          return `<li class="card recent-learning-card">
+            <span class="tag active">${mintIcon(activity.icon)}${escapeSearchText(activity.discipline)}</span>
+            <h3>${escapeSearchText(activity.section)}</h3>
+            <p>${escapeSearchText(activity.type)}</p>
+            ${progress ? `<p>${escapeSearchText(progress.label)}: ${progress.value} из ${progress.total}</p>
+              <progress class="micro-rk-progress" value="${progress.value}" max="${progress.total}" aria-label="${escapeSearchText(progress.label)}"></progress>` : ''}
+            <a class="btn" href="${escapeSearchText(activity.href).replaceAll('"', '&quot;')}">${escapeSearchText(activity.action)}${mintIcon('arrow-right')}</a>
+          </li>`;
+        }).join('')}</ul></section>`;
     }
 
     function home() {
@@ -193,6 +193,17 @@
     }
 
     function micro() {
+      const activity = {
+        disciplineId: 'microbiology', discipline: 'Микробиология', icon: 'microbe',
+        sectionId: 'materials', section: 'Дифтерия', materialId: 'diphtheria',
+        type: 'Учебная статья', mode: 'reading', questionId: null,
+        progress: null, completed: false, href: '#micro', action: 'Открыть статью'
+      };
+      const completed = Boolean(learningActivity.get(activity)?.completed);
+      function recordArticle(completed) {
+        learningActivity.record({ ...activity, completed, action: completed ? 'Повторить' : activity.action });
+      }
+      recordArticle(completed);
       main.innerHTML = `<article class="mint-reading">${microCrumb(['microbiology', 'Учебные материалы', 'materials'])}
         ${heading('Микробиология · Бактериология', 'Corynebacterium diphtheriae', 'Дифтерия: строение, факторы патогенности и лабораторная диагностика.')}
         <details class="mint-article-toc"><summary>${mintIcon('book')} На этой странице</summary>
@@ -205,7 +216,14 @@
         <div class="fact-grid"><div class="fact"><strong>Грам+</strong><span>Грамположительная полиморфная палочка</span></div><div class="fact"><strong>0,3–0,8 × 1,5–8,0</strong><span>Размеры, мкм · по ТЗ</span></div><div class="fact"><strong>Неподвижна</strong><span>Клетки могут располагаться под углом друг к другу</span></div></div>
         <section class="article-section" id="morphology"><div class="eyebrow">01 / СТРОЕНИЕ</div><h2>Морфологические признаки</h2><div class="split-cards"><div class="content-card"><div class="eyebrow">ФОРМА И ОКРАСКА</div><h3>Полиморфные палочки</h3><p>В ТЗ указаны грамположительная окраска, неподвижность и размеры <b>0,3–0,8 × 1,5–8,0 мкм</b>.</p></div><div class="content-card"><div class="eyebrow">РАСПОЛОЖЕНИЕ В МАЗКЕ</div><h3>V- и L-образные группы</h3><p>Клетки могут располагаться попарно под углом друг к другу.</p></div></div></section>
         <section class="article-section" id="virulence"><div class="eyebrow">02 / ПАТОГЕННОСТЬ</div><h2>Факторы вирулентности</h2><div class="factor-list"><div class="factor-row featured"><div class="row-no">01</div><div><h3>Дифтерийный экзотоксин</h3><p>В ТЗ токсигенность связана с геном <i>tox</i>; токсин нарушает синтез белка в клетках.</p></div></div><div class="factor-row"><div class="row-no">02</div><div><h3>Адгезия и инвазия</h3><p>В исходном материале перечислены пили, поверхностные белки и ферменты, участвующие в инвазии.</p></div></div><div class="factor-row"><div class="row-no">03</div><div><h3>Защита и персистенция</h3><p>Среди факторов в ТЗ названы капсула, кориномиколовые кислоты, каталаза, биоплёнки и сохранение возбудителя в макрофагах.</p></div></div></div></section>
-        <section class="article-section" id="diagnostics"><div class="eyebrow">03 / ЛАБОРАТОРНАЯ ДИАГНОСТИКА</div><h2>Как подтверждают диагноз</h2><div class="method-list"><div class="method-row"><div class="row-no">01</div><div><h3>Культуральный метод</h3><p>В ТЗ выделен как основной; токсигенность культуры требует отдельного подтверждения.</p></div><div class="method-type">Основной</div></div><div class="method-row"><div class="row-no">02</div><div><h3>ПЦР</h3><p>В исходном документе указано выявление гена <i>tox</i> в ДНК выделенной культуры.</p></div><div class="method-type">Вспомогательный</div></div><div class="method-row"><div class="row-no">03</div><div><h3>Серологические методы</h3><p>В ТЗ упомянуты РПГА и ИФА для оценки противодифтерийного иммунитета.</p></div><div class="method-type">По ТЗ</div></div></div></section>${end}</article>`;
+        <section class="article-section" id="diagnostics"><div class="eyebrow">03 / ЛАБОРАТОРНАЯ ДИАГНОСТИКА</div><h2>Как подтверждают диагноз</h2><div class="method-list"><div class="method-row"><div class="row-no">01</div><div><h3>Культуральный метод</h3><p>В ТЗ выделен как основной; токсигенность культуры требует отдельного подтверждения.</p></div><div class="method-type">Основной</div></div><div class="method-row"><div class="row-no">02</div><div><h3>ПЦР</h3><p>В исходном документе указано выявление гена <i>tox</i> в ДНК выделенной культуры.</p></div><div class="method-type">Вспомогательный</div></div><div class="method-row"><div class="row-no">03</div><div><h3>Серологические методы</h3><p>В ТЗ упомянуты РПГА и ИФА для оценки противодифтерийного иммунитета.</p></div><div class="method-type">По ТЗ</div></div></div></section><button type="button" id="article-complete" class="btn secondary" aria-pressed="${completed}">${completed ? 'Прочитано' : 'Отметить прочитанной'}</button>${end}</article>`;
+      const completeButton = main.querySelector('#article-complete');
+      completeButton.addEventListener('click', () => {
+        const next = completeButton.getAttribute('aria-pressed') !== 'true';
+        recordArticle(next);
+        completeButton.setAttribute('aria-pressed', String(next));
+        completeButton.textContent = next ? 'Прочитано' : 'Отметить прочитанной';
+      });
       rail.innerHTML = toc([['image','Микрофотография'],['morphology','Морфологические признаки'],['virulence','Факторы вирулентности'],['diagnostics','Диагностика']], 'Учебная статья', 'Микробиология · дифтерия');
     }
     function internal() {

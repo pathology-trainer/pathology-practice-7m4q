@@ -42,6 +42,7 @@
 
   function persistSession() {
     if (!session || session.finished) return;
+    session.updatedAt = Date.now();
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
   }
 
@@ -593,6 +594,10 @@
       }
       progress.lastResults = { ...(progress.lastResults || {}), [comparisonKey]: { correct, total: session.ids.length } };
     }
+    if (typeof learningActivity !== "undefined") {
+      const activity = learningActivity.test(RK_NUMBER, session, correct);
+      if (activity) learningActivity.record(activity);
+    }
     progress.sessions += 1;
     saveProgress();
     clearStoredSession();
@@ -811,6 +816,7 @@
   document.getElementById("brandButton").addEventListener("click", renderHome);
   document.getElementById("resetButton").addEventListener("click", () => {
     confirmTrainer("Сбросить прогресс РК " + RK_NUMBER + "?", "Будут удалены результаты, ошибки и сохранённая попытка этой РК на устройстве.", "Сбросить", () => {
+      if (typeof learningActivity !== "undefined") learningActivity.clearSection("pathology", "rk" + RK_NUMBER);
       progress = defaultProgress();
       saveProgress();
       clearStoredSession();
@@ -823,7 +829,7 @@
     if (saved) {
       session = saved;
       if (session.endsAt && Date.now() >= session.endsAt) finalizeSession();
-      else { if (session.endsAt) startTimer(); renderQuestion(); }
+      else { persistSession(); if (session.endsAt) startTimer(); renderQuestion(); }
     } else renderHome();
   }
 

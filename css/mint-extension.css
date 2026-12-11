@@ -357,3 +357,32 @@
 .micro-rk-actions { margin-block-start: var(--space-3); }
 .micro-rk-actions .btn, .micro-rk-neighbors .btn { gap: var(--space-2); }
 .micro-rk-next { margin-inline-start: auto; }
+
+.recent-learning-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+.recent-learning-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.recent-learning-card h3, .recent-learning-card p { margin: 0; }
+.recent-learning-card .btn { margin-block-start: auto; }
+@media (max-width: 760px) {
+  .recent-learning-list {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(85%, 19rem);
+    overflow-x: auto;
+    padding: var(--space-1);
+    scroll-snap-type: x proximity;
+  }
+  .recent-learning-card { scroll-snap-align: start; }
+}

@@ -106,6 +106,21 @@
         return;
       }
 
+      function recordActivity() {
+        if (typeof learningActivity === "undefined") return;
+        const studied = [...load().values()].filter(status => status === 'studied').length;
+        const completed = studied === questions.length;
+        learningActivity.record({
+          disciplineId: 'microbiology', discipline: 'Микробиология', icon: 'microbe',
+          sectionId: view, section: title, materialId: 'theory',
+          type: 'Теория · ' + modes[mode], mode, questionId: q.id,
+          progress: { value: studied, total: questions.length, label: 'Изучено' },
+          completed, href: '#' + view + '/' + q.number + '/' + mode,
+          action: completed ? 'Повторить' : 'Продолжить'
+        });
+      }
+      recordActivity();
+
       const answer = mode === 'exam'
         ? q.exam_answer.map(block => '<h2>' + inline(block.title) + '</h2>' + prose(block.text)).join('') + comparison(q.comparison)
         : prose(q[mode]);
@@ -138,6 +153,7 @@
           study.setAttribute('aria-pressed', String(next === 'studied'));
           repeat.setAttribute('aria-pressed', String(next === 'review'));
           status.textContent = statuses[next].label;
+          recordActivity();
         } catch { status.textContent = 'Не удалось сохранить статус в этом браузере'; }
       }
       study.addEventListener('click', () => toggle('studied'));
