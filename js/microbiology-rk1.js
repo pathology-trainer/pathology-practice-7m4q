@@ -1,7 +1,17 @@
 (() => {
-  const questions = window.microbiologyRk1;
   const modes = { understand: 'Понять', exam: 'Выучить', recall: 'Повторить' };
-  const key = 'medzachet.microbiology.s03.rk01.reviewed.v1';
+  const statuses = {
+    new: { label: 'Не начат', icon: 'unanswered' },
+    started: { label: 'В процессе', icon: 'clock' },
+    studied: { label: 'Изучен', icon: 'check' },
+    review: { label: 'Требует повторения', icon: 'repeat' }
+  };
+  const filters = {
+    all: ['Все', () => true],
+    'not-studied': ['Не изученные', status => status !== 'studied'],
+    studied: ['Изученные', status => status === 'studied'],
+    review: ['На повторение', status => status === 'review']
+  };
   const escape = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -18,19 +28,6 @@
     return '<p>' + inline(block) + '</p>';
   }).join('');
 
-  function reviewed() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(key));
-      return new Set(Array.isArray(saved) ? saved.filter(id => questions.some(q => q.id === id)) : []);
-    } catch { return new Set(); }
-  }
-
-  function link(url, label, cls = '', selected = false) {
-    return '<a class="' + cls + '" href="#micro-rk1' + (url ? '/' + url : '') +
-      '" data-view="micro-rk1"' + (url ? ' data-mode="' + url + '"' : '') +
-      (selected ? ' aria-current="page"' : '') + '>' + label + '</a>';
-  }
-
   function comparison(table) {
     if (!table) return '';
     return '<div class="micro-rk-table" tabindex="0" role="region" aria-label="Сравнительная таблица"><table><thead><tr>' +
@@ -40,57 +37,117 @@
       ).join('') + '</tr>').join('') + '</tbody></table></div>';
   }
 
-  function render(main, route, trail) {
-    const [number, requestedMode] = route;
-    const q = questions.find(question => String(question.number) === number);
-    const mode = Object.hasOwn(modes, requestedMode) ? requestedMode : 'understand';
-    const seen = reviewed();
-    const breadcrumb = q ? trail.replace('</nav>', '<span aria-hidden="true">/</span>' +
-      link('', 'Первый коллоквиум') + '</nav>') : trail;
-
-    if (!q) {
-      main.innerHTML = breadcrumb + '<header class="intro"><h1>Первый коллоквиум</h1><p>Микробиология · III семестр · 20 вопросов</p></header>' +
-        '<p class="micro-rk-count"><span class="tag stat">Изучено: ' + seen.size + ' из ' + questions.length + '</span></p>' +
-        '<section class="list micro-rk-list" aria-label="Вопросы коллоквиума">' + questions.map(question =>
-          link(question.number, '<span>' + question.number + '</span><span class="details">' +
-            escape(question.official_question) + (seen.has(question.id) ? '<small>Изучено</small>' : '') + '</span>', 'listrow')
-        ).join('') + '</section>';
-      return;
+  function createColloquium({ questions, view, title, subtitle, storagePrefix, legacyReviewedKey }) {
+    const key = storagePrefix + '.status.v1';
+    function read(key) {
+      try { return JSON.parse(localStorage.getItem(key)); }
+      catch { return null; }
     }
+    function load() {
+      const legacy = legacyReviewedKey ? read(legacyReviewedKey) : null;
+      const saved = read(key);
+      return new Map(questions.map(({ id }) => {
+        const current = saved?.[id];
+        return [id, Object.hasOwn(statuses, current)
+          ? current : Array.isArray(legacy) && legacy.includes(id) ? 'studied' : 'new'];
+      }));
+    }
+    function save(id, status) {
+      const saved = read(key);
+      const entries = Object.fromEntries(questions.flatMap(question =>
+        Object.hasOwn(statuses, saved?.[question.id]) ? [[question.id, saved[question.id]]] : []));
+      entries[id] = status;
+      localStorage.setItem(key, JSON.stringify(entries));
+    }
+    function link(url, label, cls = '', selected = false) {
+      return '<a class="' + cls + '" href="#' + view + (url ? '/' + url : '') +
+        '" data-view="' + view + '"' + (url ? ' data-mode="' + url + '"' : '') +
+        (selected ? ' aria-current="page"' : '') + '>' + label + '</a>';
+    }
+    function badge(status) {
+      const { label, icon } = statuses[status];
+      return '<span class="micro-rk-state" data-status="' + status + '" title="' + label +
+        '"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#' + icon +
+        '"></use></svg><span class="mint-sr">' + label + '</span></span>';
+    }
+    function render(main, route, trail) {
+      const [number, requestedMode] = route;
+      const q = questions.find(question => String(question.number) === number);
+      const mode = Object.hasOwn(modes, requestedMode) ? requestedMode : 'understand';
+      const progress = load();
+      let current = q ? progress.get(q.id) : null;
+      let message = '';
+      if (current === 'new') {
+        try { save(q.id, 'started'); current = 'started'; }
+        catch { message = 'Не удалось сохранить статус в этом браузере'; }
+      }
+      const breadcrumb = q ? trail.replace('</nav>', '<span aria-hidden="true">/</span>' +
+        link('', escape(title)) + '</nav>') : trail;
 
-    const answer = mode === 'exam'
-      ? q.exam_answer.map(block => '<h2>' + inline(block.title) + '</h2>' + prose(block.text)).join('') + comparison(q.comparison)
-      : prose(q[mode]);
-    main.innerHTML = '<article class="mint-reading micro-rk">' + breadcrumb +
-      '<header class="intro"><p>Вопрос ' + q.number + ' из ' + questions.length + '</p><h1>' + escape(q.official_question) + '</h1></header>' +
-      '<nav class="micro-rk-nav" aria-label="Режим изучения">' + Object.entries(modes).map(([id, label]) =>
-        link(q.number + '/' + id, label, 'btn secondary', id === mode)).join('') + '</nav>' +
-      '<div class="article-section micro-rk-answer">' + answer + '</div>' +
-      '<details class="card micro-rk-details"><summary>Термины</summary><dl>' + q.terms.map(term =>
-        '<dt><strong>' + inline(term.term) + '</strong></dt><dd>' + inline(term.definition) + '</dd>').join('') + '</dl></details>' +
-      '<section class="article-section"><h2>Самопроверка</h2>' + q.self_check.map(check =>
-        '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
-      '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>' +
-      '<button id="micro-rk-reviewed" type="button" class="btn secondary" aria-pressed="' + seen.has(q.id) + '">Изучено</button>' +
-      '<p id="micro-rk-status" role="status"></p>' +
-      '<nav class="micro-rk-nav" aria-label="Соседние вопросы">' +
-        (q.number > 1 ? link((q.number - 1) + '/' + mode, '← Предыдущий', 'btn secondary') : '') +
-        (q.number < questions.length ? link((q.number + 1) + '/' + mode, 'Следующий →', 'btn') : '') +
-      '</nav></article>';
+      if (!q) {
+        const filter = Object.hasOwn(filters, number) ? number : 'all';
+        const studied = [...progress.values()].filter(status => status === 'studied').length;
+        const percent = questions.length ? Math.round(studied * 100 / questions.length) : 0;
+        const visible = questions.filter(question => filters[filter][1](progress.get(question.id)));
+        main.innerHTML = breadcrumb + '<header class="intro"><h1>' + escape(title) +
+          '</h1><p>' + escape(subtitle) + ' · ' + questions.length + ' вопросов</p></header>' +
+          '<div class="micro-rk-count"><span>Изучено: ' + studied + ' из ' + questions.length +
+          '</span><strong>' + percent + '%</strong><progress class="micro-rk-progress" aria-label="Завершение коллоквиума" max="100" value="' + percent + '"></progress></div>' +
+          '<nav class="micro-rk-nav micro-rk-filters" aria-label="Фильтры вопросов">' +
+          Object.entries(filters).map(([id, [label]]) => link(id === 'all' ? '' : id, label, 'btn secondary', id === filter)).join('') +
+          '</nav><section class="list micro-rk-list" aria-label="Вопросы коллоквиума">' + (visible.length
+            ? visible.map(question => link(question.number, '<span>' + question.number + '</span><span class="details">' +
+              escape(question.official_question) + '</span>' + badge(progress.get(question.id)), 'listrow')).join('')
+            : '<p class="card">В этой категории пока нет вопросов.</p>') + '</section>';
+        return;
+      }
 
-    const button = main.querySelector('#micro-rk-reviewed');
-    const status = main.querySelector('#micro-rk-status');
-    button.addEventListener('click', () => {
-      const next = reviewed();
-      const marked = !next.has(q.id);
-      if (marked) next.add(q.id);
-      else next.delete(q.id);
-      try {
-        localStorage.setItem(key, JSON.stringify([...next]));
-        button.setAttribute('aria-pressed', String(marked));
-        status.textContent = marked ? 'Отмечено как изученное' : 'Отметка снята';
-      } catch { status.textContent = 'Не удалось сохранить отметку в этом браузере'; }
-    });
+      const answer = mode === 'exam'
+        ? q.exam_answer.map(block => '<h2>' + inline(block.title) + '</h2>' + prose(block.text)).join('') + comparison(q.comparison)
+        : prose(q[mode]);
+      main.innerHTML = '<article class="mint-reading micro-rk">' + breadcrumb +
+        '<header class="intro"><p>Вопрос ' + q.number + ' из ' + questions.length + '</p><h1>' + escape(q.official_question) + '</h1></header>' +
+        '<nav class="micro-rk-nav" aria-label="Режим изучения">' + Object.entries(modes).map(([id, label]) =>
+          link(q.number + '/' + id, label, 'btn secondary', id === mode)).join('') + '</nav>' +
+        '<div class="article-section micro-rk-answer">' + answer + '</div>' +
+        '<details class="card micro-rk-details"><summary>Термины</summary><dl>' + q.terms.map(term =>
+          '<dt><strong>' + inline(term.term) + '</strong></dt><dd>' + inline(term.definition) + '</dd>').join('') + '</dl></details>' +
+        '<section class="article-section"><h2>Самопроверка</h2>' + q.self_check.map(check =>
+          '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
+        '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>' +
+        '<div class="micro-rk-nav micro-rk-actions" aria-label="Статус изучения">' +
+        '<button id="micro-rk-reviewed" type="button" class="btn secondary" aria-pressed="' + (current === 'studied') + '">Изучено</button>' +
+        '<button id="micro-rk-repeat" type="button" class="btn secondary" aria-pressed="' + (current === 'review') + '">На повторение</button></div>' +
+        '<p id="micro-rk-status" role="status">' + message + '</p>' +
+        '<nav class="micro-rk-nav" aria-label="Соседние вопросы">' +
+          (q.number > 1 ? link((q.number - 1) + '/' + mode, '← Предыдущий', 'btn secondary') : '') +
+          (q.number < questions.length ? link((q.number + 1) + '/' + mode, 'Следующий →', 'btn') : '') +
+        '</nav></article>';
+
+      const study = main.querySelector('#micro-rk-reviewed');
+      const repeat = main.querySelector('#micro-rk-repeat');
+      const status = main.querySelector('#micro-rk-status');
+      function toggle(target) {
+        const next = load().get(q.id) === target ? 'started' : target;
+        try {
+          save(q.id, next);
+          study.setAttribute('aria-pressed', String(next === 'studied'));
+          repeat.setAttribute('aria-pressed', String(next === 'review'));
+          status.textContent = statuses[next].label;
+        } catch { status.textContent = 'Не удалось сохранить статус в этом браузере'; }
+      }
+      study.addEventListener('click', () => toggle('studied'));
+      repeat.addEventListener('click', () => toggle('review'));
+    }
+    return render;
   }
-  window.renderMicrobiologyRk1 = render;
+  window.createMicrobiologyColloquium = createColloquium;
+  window.renderMicrobiologyRk1 = createColloquium({
+    questions: window.microbiologyRk1,
+    view: 'micro-rk1',
+    title: 'Первый коллоквиум',
+    subtitle: 'Микробиология · III семестр',
+    storagePrefix: 'medzachet.microbiology.s03.rk01',
+    legacyReviewedKey: 'medzachet.microbiology.s03.rk01.reviewed.v1'
+  });
 })();
