@@ -120,8 +120,8 @@
           '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
         '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>' +
         '<div class="micro-rk-nav micro-rk-actions" role="group" aria-label="Статус изучения">' +
-        '<button id="micro-rk-reviewed" type="button" class="btn secondary" aria-pressed="' + (current === 'studied') + '">Изучено</button>' +
-        '<button id="micro-rk-repeat" type="button" class="btn secondary" aria-pressed="' + (current === 'review') + '">На повторение</button></div>' +
+        '<button id="micro-rk-reviewed" type="button" class="btn secondary" aria-pressed="' + (current === 'studied') + '">' + icon(statuses.studied.icon) + 'Изучено</button>' +
+        '<button id="micro-rk-repeat" type="button" class="btn secondary" aria-pressed="' + (current === 'review') + '">' + icon(statuses.review.icon) + 'На повторение</button></div>' +
         '<p id="micro-rk-status" role="status">' + message + '</p>' +
         '<nav class="micro-rk-nav micro-rk-neighbors" aria-label="Соседние вопросы">' +
           (q.number > 1 ? link((q.number - 1) + '/' + mode, icon('arrow-left') + 'Предыдущий', 'btn secondary') : '') +
