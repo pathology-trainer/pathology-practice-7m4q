@@ -5,7 +5,7 @@
       {label:'РК 1', detail:'Патология · 251 вопрос', view:'pathology', rk:1},
       {label:'РК 2', detail:'Патология · 188 вопросов', view:'pathology', rk:2},
       {label:'РК 3', detail:'Патология · 157 вопросов', view:'pathology', rk:3},
-      {label:'Микробиология', detail:'Дифтерия · морфология · диагностика', view:'micro'},
+      {label:'Микробиология · РК 1', detail:'III семестр · первый коллоквиум · 20 вопросов', view:'micro-rk1'},
       {label:'Дифтерия · Corynebacterium diphtheriae', detail:'Морфология, вирулентность и лабораторная диагностика', view:'micro'},
       {label:'Внутренние болезни', detail:'Материалы скоро появятся', view:'internal'}
     ];
@@ -22,9 +22,9 @@
     const mintIcon = name => `<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#${name}"></use></svg>`;
     const subjects = [
       ['pathology', 'microscope', 'Патология', 'РК 1 · РК 2 · РК 3', '596 заданий'],
-      ['micro', 'microbe', 'Микробиология', 'Учебные материалы', 'Дифтерия']
+      ['micro-rk1', 'microbe', 'Микробиология', 'III семестр · РК 1', '20 вопросов']
     ];
-    const views = ['home', 'catalog', 'progress', 'pathology', 'micro', 'internal', 'profile', 'about'];
+    const views = ['home', 'catalog', 'progress', 'pathology', 'micro', 'micro-rk1', 'internal', 'profile', 'about'];
     const progressSummary = () => {
       const records = trainerData.progress();
       const attempts = records.reduce((sum, row) => sum + row.attempts, 0);
@@ -78,7 +78,7 @@
           <a class="quick" href="#pathology/training" data-view="pathology" data-mode="training">${mintIcon('play')}Тренировка</a>
           <a class="quick" href="#pathology/exam" data-view="pathology" data-mode="exam">${mintIcon('exam')}Экзамен</a>
           <a class="quick" href="#pathology/mistakes" data-view="pathology" data-mode="mistakes">${mintIcon('repeat')}Работа над ошибками</a>
-          <a class="quick" href="#micro" data-view="micro">${mintIcon('book')}Учебные материалы</a>
+          <a class="quick" href="#micro-rk1" data-view="micro-rk1">${mintIcon('book')}Учебные материалы</a>
         </div>`;
       rail.replaceChildren();
     }
@@ -234,6 +234,7 @@
       else if (state.view === 'progress') progressView();
       else if (state.view === 'pathology') pathology();
       else if (state.view === 'micro') micro();
+      else if (state.view === 'micro-rk1') window.renderMicrobiologyRk1(main, state.segments);
       else if (state.view === 'internal') internal();
       else if (state.view === 'profile') profile();
       else if (state.view === 'about') about();
@@ -246,7 +247,9 @@
     }
 
     function readRoute() {
-      const [view, mode] = location.hash.slice(1).split('/');
+      const [view, ...segments] = location.hash.slice(1).split('/');
+      const [mode] = segments;
+      state.segments = segments;
       state.view = views.includes(view) ? view : 'home';
       state.mode = state.view === 'pathology' && ['training', 'exam', 'mistakes'].includes(mode) ? mode : null;
     }

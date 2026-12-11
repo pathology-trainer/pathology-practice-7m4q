@@ -41,7 +41,9 @@ test('all live HTML entry points have both logo themes and branded metadata', ()
 test('activation removes previous trainer caches and preserves other caches', async () => {
   const events = {};
   const deleted = [];
-  const keys = ['letters-cache', 'pathology-trainer-catalog-v10-mint-3', 'pathology-trainer-catalog-v11-medzachet-1'];
+  const current = read('sw.js').match(/const CACHE_NAME = "([^"]+)"/)[1];
+  const previous = ['pathology-trainer-catalog-v10-mint-3', 'pathology-trainer-catalog-v11-medzachet-1'];
+  const keys = ['letters-cache', ...previous, current];
   vm.runInNewContext(read('sw.js'), {
     self: { addEventListener: (name, handler) => { events[name] = handler; }, clients: { claim() {} } },
     caches: { keys: async () => keys, delete: async name => deleted.push(name) }
@@ -49,5 +51,5 @@ test('activation removes previous trainer caches and preserves other caches', as
   let activated;
   events.activate({ waitUntil: promise => { activated = promise; } });
   await activated;
-  assert.deepEqual(deleted, ['pathology-trainer-catalog-v10-mint-3']);
+  assert.deepEqual(deleted, previous);
 });

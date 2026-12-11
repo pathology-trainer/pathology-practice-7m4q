@@ -281,3 +281,34 @@
 .mint-trainer .sequence-option.selected { border-color: var(--brand); }
 .mint-trainer .mint-question-buttons .btn-secondary:not(:disabled),
 .mint-catalog .mint-profile-name .btn.secondary { border-color: var(--mint-control-outline); }
+
+/* Microbiology question list and reader */
+.micro-rk-list, .micro-rk { max-width: var(--content-reading-max); }
+.micro-rk-list .details { min-width: 0; overflow-wrap: anywhere; }
+.micro-rk-list small { display: block; color: var(--muted); }
+.micro-rk-count { margin-block: var(--space-4); }
+.micro-rk-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.micro-rk-nav a:focus-visible, .micro-rk-details summary:focus-visible,
+.micro-rk-table:focus-visible, #micro-rk-reviewed:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.micro-rk-nav .btn, #micro-rk-reviewed { min-height: var(--height-control); }
+.micro-rk-nav [aria-current="page"], #micro-rk-reviewed[aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+  box-shadow: inset 0 -2px var(--brand);
+}
+.micro-rk-answer { line-height: var(--line-body); }
+.micro-rk-answer :is(p, ul, ol) { margin-block: var(--space-2) var(--space-4); }
+.micro-rk-answer :is(ol, ul), .micro-rk-details ul { padding-inline-start: var(--space-6); }
+.micro-rk-answer li + li { margin-block-start: var(--space-2); }
+.micro-rk-details { margin-block: var(--space-2); }
+.micro-rk-details summary { min-height: var(--height-control); padding-block: var(--space-2); cursor: pointer; }
+.micro-rk-details dd { margin: 0 0 var(--space-3); }
+.micro-rk-table { overflow-x: auto; }
+.micro-rk-table table { border-collapse: collapse; width: 100%; }
+.micro-rk-table :is(th, td) {
+  border: 1px solid var(--border);
+  padding: var(--space-2);
+  text-align: start;
+  vertical-align: top;
+  min-width: 8rem;
+}
