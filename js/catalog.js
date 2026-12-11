@@ -5,9 +5,16 @@
       {label:'РК 1', detail:'Патология · 251 вопрос', view:'pathology', rk:1},
       {label:'РК 2', detail:'Патология · 188 вопросов', view:'pathology', rk:2},
       {label:'РК 3', detail:'Патология · 157 вопросов', view:'pathology', rk:3},
+      {label:'Микробиология', detail:'Выбор направления обучения', view:'microbiology'},
+      {label:'Теоретические вопросы', detail:'Микробиология · выбор семестра', view:'microbiology', mode:'theory'},
+      {label:'Учебные материалы', detail:'Микробиология · статьи', view:'microbiology', mode:'materials'},
       {label:'Микробиология · РК 1', detail:'III семестр · первый коллоквиум · 20 вопросов', view:'micro-rk1'},
       {label:'Дифтерия · Corynebacterium diphtheriae', detail:'Морфология, вирулентность и лабораторная диагностика', view:'micro'},
-      {label:'Внутренние болезни', detail:'Материалы скоро появятся', view:'internal'}
+      {label:'Внутренние болезни', detail:'Материалы скоро появятся', view:'internal'},
+      ...window.microbiologyRk1.map(question => ({
+        label: question.official_question, detail: 'Микробиология · РК 1 · вопрос ' + question.number,
+        view: 'micro-rk1', mode: String(question.number), terms: question.official_question
+      }))
     ];
     const state = {view:'home'};
     const main = document.getElementById('main-inner');
@@ -22,9 +29,9 @@
     const mintIcon = name => `<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#${name}"></use></svg>`;
     const subjects = [
       ['pathology', 'microscope', 'Патология', 'РК 1 · РК 2 · РК 3', '596 заданий'],
-      ['micro-rk1', 'microbe', 'Микробиология', 'III семестр · РК 1', '20 вопросов']
+      ['microbiology', 'microbe', 'Микробиология', 'Теория и учебные материалы', 'III семестр · РК 1']
     ];
-    const views = ['home', 'catalog', 'progress', 'pathology', 'micro', 'micro-rk1', 'internal', 'profile', 'about'];
+    const views = ['home', 'catalog', 'progress', 'pathology', 'microbiology', 'micro', 'micro-rk1', 'internal', 'profile', 'about'];
     const progressSummary = () => {
       const records = trainerData.progress();
       const attempts = records.reduce((sum, row) => sum + row.attempts, 0);
@@ -78,7 +85,7 @@
           <a class="quick" href="#pathology/training" data-view="pathology" data-mode="training">${mintIcon('play')}Тренировка</a>
           <a class="quick" href="#pathology/exam" data-view="pathology" data-mode="exam">${mintIcon('exam')}Экзамен</a>
           <a class="quick" href="#pathology/mistakes" data-view="pathology" data-mode="mistakes">${mintIcon('repeat')}Работа над ошибками</a>
-          <a class="quick" href="#micro-rk1" data-view="micro-rk1">${mintIcon('book')}Учебные материалы</a>
+          <a class="quick" href="#microbiology/materials" data-view="microbiology" data-mode="materials">${mintIcon('book')}Учебные материалы</a>
         </div>`;
       rail.replaceChildren();
     }
@@ -127,8 +134,66 @@
         </section>`;
       rail.replaceChildren();
     }
+    const microSemesters = [
+      { id: 's03', title: 'III семестр', colloquia: [
+        { view: 'micro-rk1', title: 'Первый коллоквиум', description: 'РК 1 · ' + window.microbiologyRk1.length + ' вопросов' }
+      ] }
+    ];
+
+    function microCrumb(...parents) {
+      const trail = [
+        ['catalog', 'Курсы'],
+        ['microbiology', 'Микробиология'],
+        ...parents
+      ];
+      return `<nav class="breadcrumb micro-rk-nav" aria-label="Путь">${trail.map(([view, label, mode]) =>
+        `<a href="#${view}${mode ? '/' + mode : ''}" data-view="${view}"${mode ? ' data-mode="' + mode + '"' : ''}>${label}</a>`
+      ).join('<span aria-hidden="true">/</span>')}</nav>`;
+    }
+
+    function microRow({ icon, title, description, view, mode }) {
+      return `<a class="listrow" href="#${view}${mode ? '/' + mode : ''}" data-view="${view}"${mode ? ' data-mode="' + mode + '"' : ''}>
+        <span class="mint-art">${mintIcon(icon)}</span>
+        <div class="details"><h2>${title}</h2><p>${description}</p></div>${mintIcon('chevron-right')}
+      </a>`;
+    }
+
+    function microDiscipline([direction, semesterId]) {
+      const semester = microSemesters.find(item => item.id === semesterId);
+      let title = 'Микробиология';
+      let trail = '<nav class="breadcrumb micro-rk-nav" aria-label="Путь"><a href="#catalog" data-view="catalog">Курсы</a></nav>';
+      let content;
+      if (direction === 'theory') {
+        title = semester?.title || 'Теоретические вопросы';
+        trail = semester ? microCrumb(['microbiology', 'Теоретические вопросы', 'theory']) : microCrumb();
+        content = semester
+          ? semester.colloquia.map(item => microRow({ ...item, icon: 'document' })).join('')
+          : microSemesters.map(item => microRow({ icon: 'semester', title: item.title, description: 'Выбор коллоквиума',
+            view: 'microbiology', mode: 'theory/' + item.id })).join('');
+      } else if (direction === 'materials') {
+        title = 'Учебные материалы';
+        trail = microCrumb();
+        content = microRow({ icon: 'book', title: 'Дифтерия', description: 'Corynebacterium diphtheriae', view: 'micro' });
+      } else if (direction === 'clinical') {
+        title = 'Клинические задачи';
+        trail = microCrumb();
+        content = '<p>Доступных задач пока нет.</p>';
+      } else {
+        content = microRow({ icon: 'document', title: 'Теоретические вопросы', description: 'Выбор семестра и коллоквиума',
+          view: 'microbiology', mode: 'theory' }) +
+          `<div class="listrow" aria-label="Клинические задачи пока недоступны">
+            <span class="mint-art">${mintIcon('clinical')}</span>
+            <div class="details"><h2>Клинические задачи</h2><span class="tag">Пока недоступны</span></div>
+          </div>` +
+          microRow({ icon: 'book', title: 'Учебные материалы', description: 'Статьи по микробиологии',
+            view: 'microbiology', mode: 'materials' });
+      }
+      main.innerHTML = `${trail}<header class="intro"><h1>${title}</h1></header><section class="list micro-rk-list" aria-label="${title}">${content}</section>`;
+      rail.replaceChildren();
+    }
+
     function micro() {
-      main.innerHTML = `<article class="mint-reading">${crumb('Микробиология')}
+      main.innerHTML = `<article class="mint-reading">${microCrumb(['microbiology', 'Учебные материалы', 'materials'])}
         ${heading('Микробиология · Бактериология', 'Corynebacterium diphtheriae', 'Дифтерия: строение, факторы патогенности и лабораторная диагностика.')}
         <details class="mint-article-toc"><summary>${mintIcon('book')} На этой странице</summary>
           <div>${[['image','Микрофотография'],['morphology','Морфологические признаки'],['virulence','Факторы вирулентности'],['diagnostics','Диагностика']].map(([target,title])=>`<button type="button" data-anchor="${target}">${title}</button>`).join('')}</div>
@@ -233,15 +298,26 @@
       else if (state.view === 'home') home();
       else if (state.view === 'progress') progressView();
       else if (state.view === 'pathology') pathology();
+      else if (state.view === 'microbiology') microDiscipline(state.segments);
       else if (state.view === 'micro') micro();
-      else if (state.view === 'micro-rk1') window.renderMicrobiologyRk1(main, state.segments);
+      else if (state.view === 'micro-rk1') {
+        window.renderMicrobiologyRk1(main, state.segments, microCrumb(
+          ['microbiology', 'Теоретические вопросы', 'theory'],
+          ['microbiology', 'III семестр', 'theory/s03']
+        ));
+      }
       else if (state.view === 'internal') internal();
       else if (state.view === 'profile') profile();
       else if (state.view === 'about') about();
       else catalog();
       document.querySelectorAll('[data-primary], .subnav [data-view], .mint-profile-link[data-view]').forEach(item => {
         const selected = item.hasAttribute('data-primary') ? activeTab : state.view;
-        if (item.dataset.view === selected) item.setAttribute('aria-current', 'page');
+        const direction = state.view === 'micro' ? 'materials'
+          : state.view === 'micro-rk1' ? 'theory' : state.segments[0];
+        const inMicrobiology = ['microbiology', 'micro', 'micro-rk1'].includes(state.view);
+        const current = item.dataset.view === 'microbiology' && inMicrobiology
+          ? item.dataset.mode === direction : item.dataset.view === selected;
+        if (current) item.setAttribute('aria-current', 'page');
         else item.removeAttribute('aria-current');
       });
     }
@@ -267,6 +343,7 @@
     }
 
     const normalize = value => value.toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/рк[- ]?(\d)/g, 'рк $1').trim();
+    const escapeSearchText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const searchStatus = document.getElementById('mint-search-status');
     function updateSearch() {
       const query = normalize(siteSearch.value);
@@ -274,11 +351,11 @@
       searchStatus.textContent = '';
       if (!query) return;
       const words = query.split(/\s+/);
-      const matches = searchItems.filter(item => words.every(word => normalize(item.label + ' ' + item.detail).includes(word)));
+      const matches = searchItems.filter(item => words.every(word => normalize(item.terms || item.label + ' ' + item.detail).includes(word)));
       matches.sort((left, right) => Number(normalize(right.label).startsWith(query)) - Number(normalize(left.label).startsWith(query)));
       searchResults.innerHTML = matches.length ? matches.map(item => {
-        const label = `<strong>${item.label}</strong><small>${item.detail}</small>`;
-        return item.rk ? `<a href="rk${item.rk}.html">${label}</a>` : `<button type="button" data-view="${item.view}">${label}</button>`;
+        const label = `<strong>${escapeSearchText(item.label)}</strong><small>${item.detail}</small>`;
+        return item.rk ? `<a href="rk${item.rk}.html">${label}</a>` : `<button type="button" data-view="${item.view}"${item.mode ? ' data-mode="' + item.mode + '"' : ''}>${label}</button>`;
       }).join('') : '<p class="search-empty">Ничего не найдено</p>';
       searchStatus.textContent = matches.length ? 'Найдено: ' + matches.length : 'Ничего не найдено';
     }

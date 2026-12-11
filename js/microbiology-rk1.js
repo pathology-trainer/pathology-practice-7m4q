@@ -40,17 +40,17 @@
       ).join('') + '</tr>').join('') + '</tbody></table></div>';
   }
 
-  function render(main, route) {
+  function render(main, route, trail) {
     const [number, requestedMode] = route;
     const q = questions.find(question => String(question.number) === number);
     const mode = Object.hasOwn(modes, requestedMode) ? requestedMode : 'understand';
     const seen = reviewed();
-    const breadcrumb = '<nav class="breadcrumb micro-rk-nav" aria-label="Путь"><a href="#catalog" data-view="catalog">Курсы</a><span>/</span>' +
-      (q ? link('', 'Микробиология · РК 1') : '<span>Микробиология</span>') + '</nav>';
+    const breadcrumb = q ? trail.replace('</nav>', '<span aria-hidden="true">/</span>' +
+      link('', 'Первый коллоквиум') + '</nav>') : trail;
 
     if (!q) {
       main.innerHTML = breadcrumb + '<header class="intro"><h1>Первый коллоквиум</h1><p>Микробиология · III семестр · 20 вопросов</p></header>' +
-        '<p class="micro-rk-count">Отмечено изученными: ' + seen.size + ' из ' + questions.length + '</p>' +
+        '<p class="micro-rk-count"><span class="tag stat">Изучено: ' + seen.size + ' из ' + questions.length + '</span></p>' +
         '<section class="list micro-rk-list" aria-label="Вопросы коллоквиума">' + questions.map(question =>
           link(question.number, '<span>' + question.number + '</span><span class="details">' +
             escape(question.official_question) + (seen.has(question.id) ? '<small>Изучено</small>' : '') + '</span>', 'listrow')

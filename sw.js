@@ -1,4 +1,4 @@
-const CACHE_NAME = "pathology-trainer-catalog-v12-medzachet-1";
+const CACHE_NAME = "pathology-trainer-catalog-v13-medzachet-1";
 const APP_SHELL = [
   "./",
   "./index.html",
