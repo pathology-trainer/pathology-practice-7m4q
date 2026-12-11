@@ -3,41 +3,66 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#F5F7FB" />
-  <meta name="color-scheme" content="light" />
-  <meta name="description" content="Неофициальный некоммерческий учебный тренажёр по патологии: тренировка, экзамен и работа над ошибками." />
+  <meta name="theme-color" content="#F3F8F6" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="МедЗачёт. Неофициальный некоммерческий учебный тренажёр по патологии: тренировка, экзамен и работа над ошибками." />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Патология" />
-  <title>Pathology Trainer — РК №1</title>
+  <meta name="apple-mobile-web-app-title" content="МедЗачёт" />
+  <title>МедЗачёт — РК №1</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="icon" href="icons/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="assets/mint/brand/apple-touch-icon.png" />
+  <link rel="icon" href="assets/mint/brand/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/mint/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/mint/brand/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/design-system.css" />
   <link rel="stylesheet" href="css/unified.css" />
+  <script src="js/mint-theme.js"></script>
+  <link rel="stylesheet" href="css/mint-catalog.css" />
+  <link rel="stylesheet" href="css/mint-extension.css" />
 </head>
-<body>
+<body class="mint-trainer">
+  <a class="mint-skip" href="#app">К заданию</a>
+  <aside class="mint-sidebar" id="mint-sidebar">
+        <a class="mint-brand" href="./#home" aria-label="МедЗачёт — главная"><span class="mint-brand-visual" aria-hidden="true"><img class="mint-brand-art mint-logo theme-light" src="assets/mint/brand/logo-light.svg" alt="" width="500" height="112"><img class="mint-brand-art mint-logo theme-dark" src="assets/mint/brand/logo-dark.svg" alt="" width="500" height="112"></span><small aria-hidden="true">Учебная платформа</small></a>
+        <nav class="nav" aria-label="Основная навигация"><a href="./#home"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#home"></use></svg>Главная</a><a href="./#catalog"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#courses"></use></svg>Курсы</a><a href="./#progress"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#progress"></use></svg>Прогресс</a></nav>
+        <details class="mint-catalog-tree" open>
+          <summary>Дисциплины<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
+          <div class="subnav">
+            <details open><summary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#microscope"></use></svg>Патология<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
+              <a class="child" href="./#pathology">Рубежные контроли</a>
+              <ul class="mint-tree-list"><li><a aria-current="page" href="rk1.html">РК 1</a></li><li><a href="rk2.html">РК 2</a></li><li><a href="rk3.html">РК 3</a></li></ul>
+            </details>
+            <details open><summary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#microbe"></use></svg>Микробиология<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
+              <a class="child" href="./#micro">Учебные материалы</a>
+            </details>
+          </div>
+        </details>
+      </aside>
+  <div class="mint-trainer-shell">
   <header class="topbar">
-    <button class="brand" id="brandButton" type="button" aria-label="На главную">
-      <span class="brand-mark">PT</span>
-      <span><strong>Pathology Trainer</strong><small>РК №1 · 251 вопрос</small></span>
+    <button class="brand" id="brandButton" type="button" aria-label="МедЗачёт — начало текущего РК"><span class="mint-brand-visual mint-brand-responsive" aria-hidden="true"><img class="mint-brand-art mint-logo theme-light" src="assets/mint/brand/logo-light.svg" alt="" width="500" height="112"><img class="mint-brand-art mint-logo theme-dark" src="assets/mint/brand/logo-dark.svg" alt="" width="500" height="112"><img class="mint-brand-art mint-mark theme-light" src="assets/mint/brand/mark-light.svg" alt="" width="160" height="128"><img class="mint-brand-art mint-mark theme-dark" src="assets/mint/brand/mark-dark.svg" alt="" width="160" height="128"></span><small>РК №1 · 251 вопрос</small>
     </button>
     <div class="top-actions">
+      <label class="mint-theme-control"><svg class="ico theme-moon" aria-hidden="true"><use href="assets/mint/icons.svg#moon"></use></svg><svg class="ico theme-sun" aria-hidden="true"><use href="assets/mint/icons.svg#sun"></use></svg><span class="mint-sr">Цветовая тема</span><select data-mint-theme><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select><svg class="mint-theme-chevron" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></label>
       <span class="network-pill" id="networkPill" aria-live="polite">Онлайн</span>
-      <button class="install-button" id="installButton" type="button">Установить</button>
-      <button class="icon-button" id="resetButton" type="button" title="Сбросить прогресс" aria-label="Сбросить прогресс">↺</button>
+      <a class="mint-profile-link" href="./#profile" aria-label="Профиль"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#user"></use></svg></a>
     </div>
   </header>
 
   <nav class="catalog-return" aria-label="Навигация по предметам"><a href="./#pathology">← Патология и другие предметы</a></nav>
 
-  <main id="app" class="app-shell" aria-live="polite"></main>
+  <main id="app" class="app-shell" tabindex="-1"></main>
 
   <footer class="footer">
+    <details class="mint-trainer-settings">
+      <summary>Настройки РК</summary>
+      <div><button class="install-button" id="installButton" type="button">Установить</button><button class="btn btn-secondary mint-danger" id="resetButton" type="button">Сбросить прогресс РК 1</button></div>
+    </details>
     <div class="source-notice">
       <strong>Источник вопросов:</strong> ФГБОУ ВО РязГМУ Минздрава России, материалы образовательных программ и комплекты оценочных материалов.
       <span>Неофициальный некоммерческий тренажёр для самостоятельной подготовки студентов. Не является официальным сервисом РязГМУ.</span>
@@ -48,6 +73,14 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <dialog class="install-dialog mint-confirm" id="mint-confirm" aria-labelledby="mint-confirm-title" aria-describedby="mint-confirm-description">
+    <form method="dialog">
+      <strong id="mint-confirm-title"></strong>
+      <p id="mint-confirm-description"></p>
+      <div class="mint-form-actions"><button class="btn btn-secondary" value="cancel" autofocus>Отмена</button><button class="btn btn-secondary mint-danger" value="confirm">Подтвердить</button></div>
+    </form>
+  </dialog>
+
   <dialog class="install-dialog" id="installDialog">
     <div class="dialog-head">
       <strong>Установить как приложение</strong>
@@ -55,6 +88,9 @@
     </div>
     <div id="installDialogBody" class="dialog-body"></div>
   </dialog>
+
+  </div>
+  <nav class="mint-trainer-nav" aria-label="Основная навигация"><a href="./#catalog"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#courses"></use></svg>Курсы</a><a href="./#home"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#home"></use></svg>Главная</a><a href="./#progress"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#progress"></use></svg>Прогресс</a></nav>
 
   <script src="data/questions.js"></script>
   <script src="js/app.js"></script>

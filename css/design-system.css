@@ -1,26 +1,28 @@
+@import url("mint-tokens.css");
+
 /* Shared mobile-first visual system for the catalog and question trainer. */
 :root {
   color-scheme: light;
-  --color-page: #F5F7FB;
-  --color-surface: #FFFFFF;
-  --color-surface-soft: #EEF2FA;
-  --color-ink: #182033;
-  --color-muted: #5D667A;
-  --color-line: #DDE3EF;
-  --color-primary: #3156D9;
-  --color-primary-dark: #2444B8;
-  --color-primary-soft: #E8EDFF;
-  --color-primary-border: #CDD7FF;
-  --color-ink-hover: #29344D;
-  --color-surface-tint: #F8F9FC;
-  --color-surface-muted: #FAFBFD;
-  --color-accent: #7158D9;
-  --color-success: #16794A;
-  --color-success-soft: #E8F6EE;
-  --color-danger: #B93832;
-  --color-danger-soft: #FCEDEC;
-  --color-warning: #8A5B00;
-  --color-warning-soft: #FFF4D6;
+  --color-page: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--soft);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-primary: var(--brand);
+  --color-primary-dark: var(--brand-hover);
+  --color-primary-soft: var(--brand-soft);
+  --color-primary-border: var(--border);
+  --color-ink-hover: var(--muted);
+  --color-surface-tint: var(--bg);
+  --color-surface-muted: var(--surface);
+  --color-accent: var(--brand);
+  --color-success: var(--good);
+  --color-success-soft: var(--good-bg);
+  --color-danger: var(--bad);
+  --color-danger-soft: var(--bad-bg);
+  --color-warning: var(--partial);
+  --color-warning-soft: var(--partial-bg);
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
@@ -41,8 +43,8 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
-  --radius-control: 12px;
-  --radius-card: 18px;
+  --radius-control: 10px;
+  --radius-card: 16px;
   --radius-panel: 24px;
   --radius-pill: 999px;
   --height-control: 48px;
@@ -61,25 +63,19 @@
 
   /* Legacy aliases used by the existing page styles. */
   --paper: var(--color-page);
-  --surface: var(--color-surface);
   --ink: var(--color-ink);
-  --muted: var(--color-muted);
   --line: var(--color-line);
   --green: var(--color-primary);
   --green-dark: var(--color-primary-dark);
   --green-pale: var(--color-primary-soft);
   --clay: var(--color-accent);
-  --clay-pale: #F0ECFF;
-  --blue: #536B9C;
-  --blue-pale: #EAF0FC;
-  --bg: var(--color-page);
+  --clay-pale: var(--soft);
+  --blue: var(--muted);
+  --blue-pale: var(--soft);
   --panel: var(--color-surface);
-  --text: var(--color-ink);
   --accent: var(--color-primary);
   --accent-soft: var(--color-primary-soft);
-  --good: var(--color-success);
   --good-soft: var(--color-success-soft);
-  --bad: var(--color-danger);
   --bad-soft: var(--color-danger-soft);
   --warn: var(--color-warning);
   --warn-soft: var(--color-warning-soft);
@@ -112,7 +108,7 @@ button, a, input, select, summary { touch-action: manipulation; }
   min-height: 76px;
   gap: var(--space-6);
   padding-inline: var(--page-gutter-desktop);
-  background: rgba(255,255,255,.96);
+  background: var(--surface);
   border-color: var(--color-line);
 }
 .brand { flex-basis: 220px; gap: var(--space-3); }
@@ -365,7 +361,7 @@ select { min-height: var(--height-control); border-color: var(--color-line); bor
   .option-index { width: 32px; height: 32px; flex: 0 0 32px; }
   .question-actions {
     position: sticky; bottom: 0; z-index: 15; display: grid; grid-template-columns: minmax(92px, .7fr) minmax(0, 1.3fr);
-    padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); backdrop-filter: blur(12px);
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--surface);
   }
   .question-actions .btn { min-height: var(--height-control-mobile); padding-inline: 12px; }
   .side-panel { padding: 18px; }
@@ -400,4 +396,32 @@ select { min-height: var(--height-control); border-color: var(--color-line); bor
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+[data-theme="dark"] { color-scheme: dark; }
+.mint-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mint-skip { position: fixed; inset: 8px auto auto 8px; z-index: 70; background: var(--surface); padding: 12px; transform: translateY(-200%); }
+.mint-skip:focus { transform: none; }
+.mint-theme-control { display: inline-flex; align-items: center; gap: 8px; position: relative; width: 44px; height: 44px; flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; }
+.mint-theme-control .ico { position: absolute; inset: 10px; width: 22px; height: 22px; pointer-events: none; }
+.mint-theme-control .mint-theme-chevron { display: none; }
+.mint-theme-control select { position: absolute; inset: 0; cursor: pointer; width: 100%; border: 0; border-radius: inherit; appearance: none; background: transparent; color: transparent; }
+.mint-theme-control select option { background: var(--surface); color: var(--text); }
+.mint-theme-control:hover { background: var(--soft); }
+.mint-theme-control:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+.mint-theme-control .theme-sun, [data-theme="dark"] .mint-theme-control .theme-moon { display: none; }
+[data-theme="dark"] .mint-theme-control .theme-sun { display: block; }
+.mint-trainer-nav { display: none; }
+.mint-trainer .stat-line strong, .mint-trainer .score-ring strong { color: var(--stat); }
+.mint-trainer .score-ring { background: conic-gradient(var(--stat-fill) var(--score), var(--stat-track) 0); }
+.mint-trainer .score-ring::after { background: var(--surface); }
+@media (max-width: 760px) {
+  .mint-trainer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .mint-trainer-nav { position: fixed; z-index: 21; inset: auto 0 0; display: flex; gap: 5px; padding: 7px 12px max(8px, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+  .mint-trainer-nav a { flex: 1; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 48px; color: var(--muted); font-size: 12px; text-decoration: none; border-radius: 10px; }
+  .mint-trainer-nav a:hover { background: var(--soft); }
+  .mint-trainer-nav svg { width: 22px; height: 22px; }
+  .mint-trainer .question-actions { bottom: calc(64px + max(8px, env(safe-area-inset-bottom))); }
+  .mint-trainer .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
 }

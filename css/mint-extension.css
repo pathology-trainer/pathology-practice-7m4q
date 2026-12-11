@@ -1,0 +1,283 @@
+
+/* Shared Mint controls and trainer chrome. */
+.mint-profile-link {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.mint-profile-link:hover { background: var(--soft); color: var(--brand); }
+.mint-profile-link[aria-current="page"] { color: var(--brand); background: var(--brand-soft); }
+.mint-profile-link .ico { width: 22px; height: 22px; }
+.mint-offline { max-width: 1210px; margin: 0 auto; padding: 8px clamp(16px,4vw,40px); color: var(--muted); background: var(--soft); }
+.mint-sidebar .nav a,
+.mint-sidebar .subnav > a,
+.mint-sidebar .subnav details > a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.mint-sidebar .subnav a.child { padding-left: 44px; color: var(--muted); font-size: 13px; }
+.mint-sidebar .nav a:hover, .mint-sidebar .subnav a:hover { background: var(--soft); }
+.mint-sidebar .nav a[aria-current], .mint-tree-list a[aria-current] {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+}
+.mint-trainer .mint-sidebar { width: 244px; }
+.mint-trainer-shell { margin-left: 244px; }
+.mint-trainer .topbar { width: 100%; max-width: none; margin: 0; border-radius: 0; box-shadow: none; padding-inline: clamp(16px, 4vw, 40px); }
+.mint-trainer .app-shell, .mint-trainer .catalog-return, .mint-trainer .footer { width: min(100% - 48px, 1120px); margin-inline: auto; }
+.mint-trainer .catalog-return a, .mint-trainer-settings summary { padding-block: 10px; }
+.mint-trainer .brand-mark { object-fit: contain; }
+.mint-trainer .network-pill:not(.offline) { display: none; }
+.mint-trainer-settings { margin-bottom: 16px; }
+.mint-trainer-settings > div { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.mint-danger { color: var(--bad); }
+.mint-profile { max-width: 760px; }
+.mint-profile-name { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.mint-profile-name > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mint-profile-name form, #mint-save-status { flex: 0 0 100%; }
+#mint-save-status:empty { display: none; }
+.mint-profile-name label { display: block; margin-bottom: 6px; }
+.mint-profile-name input { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); padding: 8px 12px; }
+.mint-form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.mint-art { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; color: var(--brand); background: var(--brand-soft); border-radius: 12px; }
+.mint-profile-name .mint-art { width: 64px; height: 64px; border-radius: 50%; }
+.mint-theme-options { display: grid; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.mint-theme-options legend { font-weight: 650; padding-inline: 6px; }
+.mint-theme-options label { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; padding: 10px 4px; border: 1px solid var(--border); border-radius: 10px; min-height: 48px; cursor: pointer; font-size: 14px; }
+.mint-theme-options label:has(:checked) { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); font-weight: 650; }
+.mint-theme-options label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mint-theme-options input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.mint-profile-links > * + * { border-top: 1px solid var(--border); }
+.mint-profile-links a, .mint-profile-links button, .mint-profile-links summary {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  text-align: left;
+  font-weight: 600;
+  text-decoration: none;
+}
+.mint-profile-links button { background: transparent; border: 0; border-top: 1px solid var(--border); }
+.mint-profile-links a .ico:last-child { margin-left: auto; }
+.mint-profile-links a:hover, .mint-profile-links button:hover, .mint-profile-links summary:hover { color: var(--brand); }
+.mint-profile-links details p { margin-bottom: 12px; }
+.mint-team { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: end; margin-block: 16px; }
+.mint-team img { width: 100%; height: auto; }
+.mint-empty { display: grid; gap: 12px; justify-items: start; max-width: 760px; }
+.mint-catalog .install-dialog { width: min(420px, 92vw); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.mint-catalog .install-dialog::backdrop { background: color-mix(in srgb, var(--text) 48%, transparent); }
+.mint-catalog .dialog-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.mint-catalog .dialog-head button { min-width: 44px; min-height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+@media (max-width: 1000px) {
+  .mint-trainer .mint-sidebar { width: 214px; }
+  .mint-trainer-shell { margin-left: 214px; }
+}
+@media (max-width: 760px) {
+  .mint-catalog .mint-profile-link { order: 1; }
+  .mint-trainer-shell { margin-left: 0; }
+  .mint-trainer .app-shell, .mint-trainer .catalog-return, .mint-trainer .footer { width: calc(100% - 32px); }
+  .mint-trainer .topbar { padding-inline: 12px; }
+  .mint-trainer .top-actions { gap: 6px; }
+  .mint-profile-name .mint-art { width: 48px; height: 48px; }
+  .mint-profile-name .btn { padding-inline: 10px; }
+  .mint-theme-options label { flex-direction: column; font-size: 13px; }
+}
+
+
+/* Assessment entry, question forms and mode navigation. */
+.mint-study-head { margin-bottom: 20px; }
+.mint-study-head h1 { margin-block: 4px; }
+.mint-study-head .eyebrow { letter-spacing: 0; }
+.mint-study-resume { display: grid; gap: 10px; justify-items: start; }
+.mint-study-resume .mint-track { width: 100%; }
+.mint-mode-list { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 8px 16px; }
+.mint-mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 4px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  border: 0;
+}
+.mint-mode + .mint-mode { border-top: 1px solid var(--border); }
+.mint-mode:hover { background: var(--soft); }
+.mint-mode small { display: block; color: var(--muted); font-size: 14px; }
+.mint-mode > .ico:last-child { margin-left: auto; color: var(--muted); }
+.mint-trainer .question-panel { overflow: visible; }
+.mint-trainer .question-top { border-radius: 16px 16px 0 0; }
+.mint-question-title { font-size: clamp(20px, 2vw, 25px); line-height: 1.4; letter-spacing: -.015em; overflow-wrap: anywhere; margin-bottom: 16px; }
+.mint-question-track { display: block; width: 100%; height: 4px; border: 0; background: var(--soft); appearance: none; }
+.mint-question-track::-webkit-progress-bar { background: var(--soft); }
+.mint-question-track::-webkit-progress-value { background: var(--brand); }
+.mint-question-track::-moz-progress-bar { background: var(--brand); }
+.mint-trainer .question-actions { border-radius: 0 0 16px 16px; }
+.mint-question-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.mint-trainer .option-index { border: 1px solid var(--border); }
+.mint-trainer .option[aria-pressed="true"] .option-mark { color: var(--brand); }
+.mint-trainer .option.correct .option-mark { color: var(--good); }
+.mint-trainer .option.wrong .option-mark { color: var(--bad); }
+.mint-trainer .option-mark { display: inline-grid; place-items: center; }
+.mint-trainer .option-mark .ico { width: 18px; height: 18px; }
+.mint-trainer .option:not(:disabled):hover { border-color: var(--brand); }
+.mint-trainer .qnav { position: relative; }
+.mint-trainer .qnav small { position: absolute; top: 2px; inset-inline-end: 4px; line-height: 1; }
+.mint-trainer .question-nav-details summary .ico { width: 17px; height: 17px; margin-inline-end: 5px; }
+.mint-trainer .question-nav-details summary .ico:last-child { float: right; }
+.mint-trainer .question-nav-details[open] summary .ico:last-child { transform: rotate(180deg); }
+.mint-trainer .question-nav-details summary { min-height: 44px; }
+.mint-trainer .timer { font-variant-numeric: tabular-nums; }
+.mint-confirm p { margin-block: 8px; }
+.mint-confirm [value="confirm"] { color: var(--bad); border-color: var(--bad); }
+.mint-trainer .bank-card[open] summary > .ico { transform: rotate(180deg); }
+.mint-trainer .bank-search { min-width: 0; }
+@media (max-width: 1100px) {
+  .mint-trainer .side-panel { grid-row: 1; }
+}
+@media (max-width: 760px) {
+  .mint-trainer .mint-question-buttons > button { flex: 1 1 auto; }
+  .mint-trainer .question-actions { bottom: calc(64px + max(8px, env(safe-area-inset-bottom))); }
+  .mint-trainer .section-title { font-size: 20px; }
+  .mint-trainer .app-shell { margin-block-start: 14px; }
+}
+
+
+/* Reading mode keeps original article prose and images at a legible width. */
+.mint-reading { max-width: 810px; overflow-wrap: anywhere; }
+.mint-reading .eyebrow { letter-spacing: 0; }
+.mint-reading .article-section p { font-size: 16px; line-height: 1.65; color: var(--text); }
+.mint-reading .method-type { align-self: start; }
+.mint-reading .photo-card img { display: block; width: 100%; height: auto; }
+.mint-photo-link { align-self: center; display: block; }
+.mint-article-toc { display: none; }
+.mint-reading [id] { scroll-margin-top: 90px; }
+@media (max-width: 1000px) {
+  .mint-article-toc { display: block; margin: 12px 0; padding: 4px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .mint-article-toc summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+  .mint-article-toc button { display: block; min-height: 44px; text-align: left; background: none; border: 0; color: var(--brand); }
+}
+@media (max-width: 760px) {
+  .mint-reading .photo-card { grid-template-columns: minmax(0,1fr); }
+  .mint-reading .article-section { padding-inline: 0; }
+}
+
+
+/* Assessment results and records read from existing local storage. */
+.mint-trainer .result-card { text-align: left; max-width: 840px; margin-inline: 0; }
+.mint-result-head { margin-bottom: 16px; }
+.mint-result-summary { display: flex; gap: clamp(12px, 3vw, 24px); align-items: center; }
+.mint-result-summary h1 { margin: 0 0 5px; }
+.mint-result-summary .score-ring { flex: none; margin: 0; width: clamp(84px, 12vw, 126px); height: clamp(84px, 12vw, 126px); }
+.mint-result-summary .perfect-badge { margin: 8px 0 0; color: var(--stat); background: var(--stat-soft); }
+.mint-trainer .result-stat strong { color: var(--stat); }
+.mint-trainer .result-actions { justify-content: flex-start; }
+.mint-trainer .review-card { overflow-wrap: anywhere; }
+.mint-history { list-style: none; padding: 0; margin: 12px 0; }
+.mint-history li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.mint-history .ico { color: var(--muted); }
+@media (max-width: 420px) {
+  .mint-result-summary .score-ring::after { inset: 8px; }
+  .mint-result-summary .score-ring strong { font-size: 21px; }
+  .mint-result-summary .perfect-badge { white-space: normal; }
+}
+
+
+.mint-trainer .btn:disabled { cursor: not-allowed; opacity: .6; }
+.mint-trainer .mint-profile-link { flex-shrink: 0; }
+.mint-trainer .catalog-return a:focus-visible, .mint-reading [tabindex="-1"]:focus-visible { outline: 2px solid var(--focus); }
+.mint-trainer .matching-row > *, .mint-trainer .sequence-option > *, .mint-trainer .option > * { min-width: 0; overflow-wrap: anywhere; }
+.mint-trainer .brand-mark { background: transparent; }
+@media (max-width: 390px) {
+  .mint-trainer .topbar .brand { gap: 8px; }
+  .mint-trainer .topbar .brand strong { font-size: 14px; }
+  .mint-trainer .topbar .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+  .mint-confirm .mint-form-actions > button { flex: 1 0 auto; }
+}
+
+/* Keep action hierarchy and text contrast in both themes. */
+.mint-trainer .topbar, .mint-trainer .question-actions { background: var(--surface); }
+.mint-trainer .btn-secondary, .mint-catalog .btn.secondary {
+  background: var(--surface); border-color: var(--border); color: var(--text);
+}
+.mint-trainer .btn-secondary:hover:not(:disabled), .mint-catalog .btn.secondary:hover { background: var(--soft); }
+.mint-trainer .btn-secondary.mint-danger { color: var(--bad); }
+.mint-trainer .question-nav-details summary::after { content: none; }
+.mint-trainer .question-nav-details summary .ico:last-child { margin-left: auto; margin-right: 0; }
+.mint-trainer .mint-form-actions { justify-content: flex-end; }
+
+/* The supplied wordmark and compact mark share the active Mint theme. */
+.mint-brand-visual {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  vertical-align: middle;
+}
+.mint-brand-visual .mint-brand-art,
+.mint-sidebar .mint-brand-visual .mint-brand-art {
+  width: auto;
+  max-width: none;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 0;
+}
+.mint-brand-visual .theme-dark,
+[data-theme="dark"] .mint-brand-visual .theme-light,
+.mint-brand-visual .mint-mark { display: none; }
+[data-theme="dark"] .mint-brand-visual .mint-logo.theme-dark { display: block; }
+.mint-sidebar > .mint-brand {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.mint-sidebar > .mint-brand small { margin: 0; }
+.mint-trainer .topbar .brand { flex-direction: column; align-items: flex-start; gap: 0; }
+.mint-trainer .topbar .brand small { font-weight: 500; }
+@media (max-width: 760px) {
+  .mobilebrand .mint-brand-visual .mint-brand-art,
+  .mint-trainer .brand .mint-brand-art { width: auto; height: 28px; }
+  .mint-mobile-brand-link { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 370px) {
+  .mint-brand-responsive .mint-logo,
+  [data-theme="dark"] .mint-brand-responsive .mint-logo.theme-dark { display: none; }
+  .mint-brand-responsive .mint-mark.theme-light { display: block; }
+  [data-theme="dark"] .mint-brand-responsive .mint-mark.theme-light { display: none; }
+  [data-theme="dark"] .mint-brand-responsive .mint-mark.theme-dark { display: block; }
+}
+
+
+/* Outline controls that rely on a border to communicate their bounds. */
+:root { --mint-control-outline: color-mix(in srgb, var(--muted) 76%, var(--surface)); }
+.mint-catalog .searchbox,
+.mint-theme-control,
+.mint-profile-link,
+.mint-profile-name input,
+.mint-theme-options label:not(:has(:checked)),
+.mint-trainer .option:not(.selected, .correct, .wrong),
+.mint-trainer .sequence-option:not(.selected),
+.mint-trainer .matching-select,
+.mint-trainer .field select,
+.mint-trainer .bank-search { border-color: var(--mint-control-outline); }
+.mint-trainer .option.selected:not(.correct, .wrong),
+.mint-trainer .sequence-option.selected { border-color: var(--brand); }
+.mint-trainer .mint-question-buttons .btn-secondary:not(:disabled),
+.mint-catalog .mint-profile-name .btn.secondary { border-color: var(--mint-control-outline); }

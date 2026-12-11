@@ -1,4 +1,4 @@
-const CACHE_NAME = "pathology-trainer-catalog-v8-results-1";
+const CACHE_NAME = "pathology-trainer-catalog-v11-medzachet-1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,13 @@ const APP_SHELL = [
   "./rk2.html",
   "./rk3.html",
   "./css/catalog.css",
+  "./css/mint-tokens.css",
+  "./css/mint-catalog.css",
+  "./css/mint-extension.css",
+  "./js/mint-theme.js",
+  "./js/mint-progress.js",
+  "./assets/mint/icons.svg",
+  "./assets/mint/cell-pattern.svg",
   "./css/app.css",
   "./css/design-system.css",
   "./css/unified.css",
@@ -20,9 +27,18 @@ const APP_SHELL = [
   "./assets/coming-soon-comic-cartoon.png",
   "./assets/coming-soon-textbooks-cartoon.png",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png",
+  "./assets/mint/brand/logo-light.svg",
+  "./assets/mint/brand/logo-dark.svg",
+  "./assets/mint/brand/mark-light.svg",
+  "./assets/mint/brand/mark-dark.svg",
+  "./assets/mint/brand/favicon.svg",
+  "./assets/mint/brand/favicon.ico",
+  "./assets/mint/brand/favicon-32.png",
+  "./assets/mint/brand/apple-touch-icon.png",
+  "./assets/mint/brand/icon-192.png",
+  "./assets/mint/brand/icon-512.png",
+  "./assets/mint/brand/maskable-192.png",
+  "./assets/mint/brand/maskable-512.png",
   "./robots.txt"
 ];
 
@@ -33,7 +49,7 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME && /^pathology-trainer-catalog-v\d+(?:-|$)/.test(key)).map(key => caches.delete(key))))
   );
   self.clients.claim();
 });

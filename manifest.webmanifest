@@ -1,16 +1,38 @@
 {
-  "name": "Pathology Trainer — учебные материалы",
-  "short_name": "Pathology Trainer",
-  "description": "Учебные материалы по патологии и другим дисциплинам. Тренировка, экзамен и работа над ошибками по РК 1 и РК 2.",
+  "name": "МедЗачёт",
+  "short_name": "МедЗачёт",
+  "description": "Образовательная платформа для студентов-медиков. Учебные материалы, тренировка, экзамен и работа над ошибками по патологии.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5F7FB",
-  "theme_color": "#F5F7FB",
+  "background_color": "#F3F8F6",
+  "theme_color": "#F3F8F6",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "assets/mint/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/mint/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/mint/brand/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/mint/brand/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

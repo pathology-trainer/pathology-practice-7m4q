@@ -22,18 +22,21 @@
   function updateNetwork() {
     if (!networkPill) return;
     const online = navigator.onLine;
-    networkPill.textContent = online ? "Онлайн" : "Офлайн";
+    const catalog = networkPill.classList.contains("mint-offline");
+    networkPill.hidden = catalog && online;
+    networkPill.textContent = online ? "Онлайн" : catalog ? "Офлайн · доступны сохранённые материалы" : "Офлайн";
     networkPill.classList.toggle("offline", !online);
   }
 
   function updateInstallButton() {
+    const installButton = document.getElementById("installButton");
     if (!installButton) return;
     if (isStandalone()) {
       installButton.hidden = true;
       return;
     }
     installButton.hidden = false;
-    installButton.textContent = "Установить";
+
   }
 
   function openInstallHelp() {
@@ -66,10 +69,12 @@
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
     updateInstallButton();
-    showToast("Pathology Trainer установлен");
+    showToast("МедЗачёт установлен");
   });
 
-  installButton?.addEventListener("click", async () => {
+  document.addEventListener("mint:controls", updateInstallButton);
+  document.addEventListener("click", async event => {
+    if (!event.target.closest("#installButton")) return;
     if (isStandalone()) return;
     if (deferredPrompt) {
       deferredPrompt.prompt();
@@ -105,7 +110,7 @@
         const registration = await navigator.serviceWorker.register("./sw.js");
         await registration.update();
       } catch {
-        showToast("Офлайн-режим не удалось включить");
+        if (!navigator.serviceWorker.controller) showToast("Офлайн-режим не удалось включить");
       }
     });
   }

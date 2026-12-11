@@ -117,10 +117,22 @@
       .map(answer => `<div class="bank-answer-item">${escapeHtml(answer)}</div>`).join("");
   }
 
-  function getStats() {
-    const attemptedUnique = Object.keys(progress.perQuestion || {}).length;
-    const pct = progress.totalAttempts ? Math.round((progress.correctAttempts / progress.totalAttempts) * 100) : 0;
-    return { attemptedUnique, pct, mistakes: progress.mistakes.length };
+  const icon = name => `<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#${name}"></use></svg>`;
+
+  function confirmTrainer(title, description, actionText, action) {
+    const dialog = document.getElementById("mint-confirm");
+    if (!dialog?.showModal) {
+      if (confirm(title)) action();
+      return;
+    }
+    dialog.querySelector("strong").textContent = title;
+    dialog.querySelector("p").textContent = description;
+    dialog.querySelector('[value="confirm"]').textContent = actionText;
+    dialog.returnValue = "";
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue === "confirm") action();
+    }, { once: true });
+    dialog.showModal();
   }
 
   function questionCountLabel(count) {
@@ -133,58 +145,32 @@
   function renderHome() {
     clearTimer();
     session = null;
-    const s = getStats();
-    const savedSession = loadStoredSession();
+    const saved = loadStoredSession();
+    const modes = [
+      ["training-settings", "play", "Тренировка", "Проверка после каждого ответа"],
+      ["exam-settings", "exam", "Экзамен", "Разбор после завершения"],
+      ["mistakes", "review", "Работа над ошибками", "Повтор неверных ответов"],
+      ["question-bank", "bank", "Банк вопросов", "Просмотр и поиск заданий"]
+    ];
     app.innerHTML = `
-      <section class="hero">
-        <div class="hero-main">
-          <div class="eyebrow">РК №${RK_NUMBER} · Патология</div>
-          <h1>Подготовка к РК ${RK_NUMBER}</h1>
-          <p>${questionCountLabel(QUESTIONS.length)} в одном месте: проходи тренировку или экзамен, разбирай ошибки или открой весь банк и учи вопросы вместе с правильными ответами.</p>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-line"><strong>${QUESTIONS.length}</strong><span>вопросов в базе</span></div>
-          <div class="stat-line"><strong>${s.attemptedUnique}</strong><span>уже встречались в попытках</span></div>
-          <div class="stat-line"><strong>${s.mistakes}</strong><span>сейчас в работе над ошибками</span></div>
-          <div class="stat-line"><strong>${s.pct}%</strong><span>точность всех ответов</span></div>
-        </div>
-      </section>
-
+      <header class="mint-study-head">
+        <div class="eyebrow">Патология · РК ${RK_NUMBER}</div>
+        <h1>Подготовка к РК ${RK_NUMBER}</h1>
+        <p>${questionCountLabel(QUESTIONS.length)} · выбор режима</p>
+      </header>
+      ${saved ? `<section class="panel mint-study-resume">
+        <span class="tag active">${icon('bookmark')}Сохранённая попытка</span>
+        <h2>${saved.mode === 'exam' ? 'Экзамен' : saved.mode === 'mistakes' ? 'Работа над ошибками' : 'Тренировка'}</h2>
+        <p>Вопрос ${Math.min(saved.index + 1, saved.ids.length)} из ${saved.ids.length}</p>
+        <progress class="mint-track" value="${saved.index + 1}" max="${saved.ids.length}" aria-label="Позиция в попытке"></progress>
+        <button class="btn btn-primary" data-action="continue-session">${icon('play')}Продолжить</button>
+      </section>` : ''}
       <h2 class="section-title">Выбери режим</h2>
-      <section class="mode-grid">
-        ${savedSession ? `
-        <button class="mode-card continue-card" data-action="continue-session">
-          <span class="mode-icon">▶</span>
-          <h3>Продолжить</h3>
-          <p>Вернуться к незавершённой попытке с того же места.</p>
-          <span class="mode-meta">Вопрос ${Math.min(savedSession.index + 1, savedSession.ids.length)} из ${savedSession.ids.length} →</span>
-        </button>` : ""}
-        <button class="mode-card" data-action="training-settings">
-          <span class="mode-icon">✓</span>
-          <h3>Тренировка</h3>
-          <p>Сразу проверяй ответ, смотри правильный вариант и двигайся дальше.</p>
-          <span class="mode-meta">Настроить тренировку →</span>
-        </button>
-        <button class="mode-card" data-action="exam-settings">
-          <span class="mode-icon">⏱</span>
-          <h3>Экзамен</h3>
-          <p>Без подсказок во время прохождения. Результат и полный разбор — только в конце.</p>
-          <span class="mode-meta">Начать экзамен →</span>
-        </button>
-        <button class="mode-card" data-action="mistakes">
-          <span class="mode-icon">!</span>
-          <h3>Работа над ошибками</h3>
-          <p>Повтори вопросы, на которых ошибался. Правильный повтор убирает вопрос из текущих ошибок.</p>
-          <span class="mode-meta">${s.mistakes ? `Повторить ${s.mistakes}` : "Ошибок пока нет"}</span>
-        </button>
-        <button class="mode-card" data-action="question-bank">
-          <span class="mode-icon">≡</span>
-          <h3>Банк вопросов</h3>
-          <p>Смотри все вопросы подряд, раскрывай правильные ответы и ищи по номеру или тексту.</p>
-          <span class="mode-meta">Открыть ${QUESTIONS.length} вопросов →</span>
-        </button>
-      </section>
-    `;
+      <section class="mint-mode-list">
+        ${modes.map(([action, glyph, title, description])=>`<button type="button" class="mint-mode" data-action="${action}">
+          <span class="mint-art">${icon(glyph)}</span><span><strong>${title}</strong><small>${description}</small></span>${icon('chevron-right')}
+        </button>`).join('')}
+      </section>`;
   }
 
   function renderQuestionBank() {
@@ -196,7 +182,7 @@
           <summary>
             <span class="bank-id">ID ${q.id}${q.sourceNumber ? ` · доп. №${q.sourceNumber}` : ""}</span>
             <span class="bank-question">${escapeHtml(q.question)}</span>
-            <span class="bank-chevron" aria-hidden="true">▾</span>
+            ${icon("chevron-down")}
           </summary>
           <div class="bank-answer">
             <strong>${questionKind(q) === "sequence" ? "Правильная последовательность" : questionKind(q) === "matching" ? "Правильные соответствия" : q.acceptAny ? "Допустимые ответы — достаточно одного" : q.multiple ? "Правильные ответы" : "Правильный ответ"}</strong>
@@ -377,7 +363,7 @@
       : `<span class="structured-hint">Нажимай на этапы в нужном порядке. Повторное нажатие убирает этап.</span>`;
     const choices = q.options.map((option, index) => {
       const position = selected.indexOf(index);
-      return `<button class="sequence-option ${position >= 0 ? "selected" : ""}" data-sequence-index="${index}" ${locked ? "disabled" : ""}>
+      return `<button class="sequence-option ${position >= 0 ? "selected" : ""}" data-sequence-index="${index}" aria-pressed="${position >= 0}" ${locked ? "disabled" : ""}>
         <span class="sequence-letter">${escapeHtml(q.labels[index])}</span>
         <span>${escapeHtml(option)}</span>
         ${position >= 0 ? `<span class="sequence-position">${position + 1}</span>` : ""}
@@ -411,7 +397,7 @@
     const order = session.optionOrder[id];
     const answeredCount = session.ids.filter(qid => hasAnswer(qById.get(qid), session.answers[qid])).length;
 
-    const choiceHtml = order.map((origIdx, displayIdx) => {
+    const choiceHtml = questionKind(q) === "choice" ? order.map((origIdx, displayIdx) => {
       const selected = a.selected.includes(origIdx);
       const correct = q.correct.includes(origIdx);
       let cls = selected ? "selected" : "";
@@ -419,12 +405,12 @@
       if (locked && correct) { cls += " correct"; mark = "✓"; }
       if (locked && selected && !correct) { cls += " wrong"; mark = "✕"; }
       return `
-        <button class="option ${cls}" data-option="${origIdx}" ${locked ? "disabled" : ""}>
+        <button class="option ${cls}" data-option="${origIdx}" aria-pressed="${selected}" ${locked ? "disabled" : ""}>
           <span class="option-index">${displayIdx + 1}</span>
           <span>${escapeHtml(q.options[origIdx])}</span>
-          <span class="option-mark">${mark}</span>
+          <span class="option-mark">${mark ? icon(correct ? "check" : "wrong") + `<span class="mint-sr">${correct ? "Верный вариант" : "Неверный вариант"}</span>` : selected ? icon("check") : ""}</span>
         </button>`;
-    }).join("");
+    }).join("") : "";
     const inputHtml = questionKind(q) === "sequence" ? renderSequenceInput(q, a, locked)
       : questionKind(q) === "matching" ? renderMatchingInput(q, a, locked)
       : `<div class="options">${choiceHtml}</div>`;
@@ -436,6 +422,7 @@
         : `<div class="feedback bad">✕ Неверно. Правильный ответ выделен выше.</div>`;
     }
 
+    const focus = document.activeElement?.dataset;
     app.innerHTML = `
       <section class="exam-layout">
         <div class="question-panel">
@@ -443,8 +430,9 @@
             <div><span class="question-counter">Вопрос ${session.index + 1} из ${session.ids.length}</span><div class="question-status">ID ${q.id}${q.sourceNumber ? ` · доп. №${q.sourceNumber}` : ""} · ${session.mode === "exam" ? "Экзамен" : session.mode === "mistakes" ? "Ошибки" : "Тренировка"}</div></div>
             ${session.endsAt ? `<div class="timer" id="timer">--:--</div>` : ""}
           </div>
+          <progress class="mint-question-track" value="${answeredCount}" max="${session.ids.length}" aria-label="Отвечено вопросов"></progress>
           <div class="question-body">
-            <h2>${escapeHtml(q.question)}</h2>
+            <h1 class="mint-question-title" tabindex="-1">${escapeHtml(q.question)}</h1>
             ${q.sourceNote && isPractice && a.checked ? `<p class="source-note">${escapeHtml(q.sourceNote)}</p>` : ""}
             ${q.acceptAny ? `<div class="multi-note">Достаточно выбрать один из допустимых ответов</div>` : ""}
             ${questionKind(q) === "matching" && q.multiple ? `<div class="multi-note">К каждому пункту можно выбрать несколько номеров</div>` : questionKind(q) === "choice" && q.multiple ? `<div class="multi-note">Можно выбрать несколько вариантов</div>` : ""}
@@ -454,7 +442,7 @@
           </div>
           <div class="question-actions">
             <button class="btn btn-secondary" data-action="prev" ${session.index === 0 ? "disabled" : ""}>← Назад</button>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+            <div class="mint-question-buttons">
               ${session.mode === "exam"
                 ? `<button class="btn btn-secondary" data-action="finish">Завершить</button><button class="btn btn-accent" data-action="save-next">${session.index === session.ids.length - 1 ? "Сохранить" : "Ответить и далее"}</button>`
                 : a.checked
@@ -466,17 +454,19 @@
         </div>
         <aside class="side-panel">
           <details class="question-nav-details" id="questionNavDetails">
-          <summary>Вопросы · отвечено ${answeredCount}/${session.ids.length}</summary>
+          <summary>${icon("grid")} Вопросы · отвечено ${answeredCount}/${session.ids.length} ${icon("chevron-down")}</summary>
           <div class="question-grid">
             ${session.ids.map((qid, i) => {
               const ans = session.answers[qid];
               let cls = i === session.index ? "current" : "";
               if (session.mode === "exam" && hasAnswer(qById.get(qid), ans)) cls += " answered";
               if (session.mode !== "exam" && ans?.checked) cls += ans.isCorrect ? " good" : " bad";
-              return `<button class="qnav ${cls}" data-jump="${i}">${i + 1}</button>`;
+              const mark = cls.includes(" good") ? "✓" : cls.includes(" bad") ? "×" : cls.includes(" answered") ? "•" : "";
+              const status = mark === "✓" ? "верно" : mark === "×" ? "неверно" : mark === "•" ? "отвечено" : "без ответа";
+              return `<button class="qnav ${cls}" data-jump="${i}" aria-label="Вопрос ${i + 1}, ${status}" ${i === session.index ? 'aria-current="step"' : ''}>${i + 1}${mark ? `<small aria-hidden="true">${mark}</small>` : ""}</button>`;
             }).join("")}
           </div>
-          <div class="side-summary">${session.mode === "exam" ? "Правильность ответов будет показана только после завершения." : "Зелёный/красный статус появляется после проверки."}</div>
+          <div class="side-summary">${session.mode === "exam" ? "Правильность ответов будет показана только после завершения." : "✓ Верно · × Неверно"}</div>
           </details>
         </aside>
       </section>
@@ -492,6 +482,12 @@
       }
     }
     updateTimerText();
+    const field = focus?.option !== undefined ? `[data-option="${focus.option}"]:not(:disabled)`
+      : focus?.sequenceIndex !== undefined ? `[data-sequence-index="${focus.sequenceIndex}"]:not(:disabled)`
+      : focus?.matchRow !== undefined ? `[data-match-row="${focus.matchRow}"]${focus.matchChoice === undefined ? "" : `[data-match-choice="${focus.matchChoice}"]`}`
+      : focus?.action === "check" ? '[data-action="next"]'
+      : focus?.action || focus?.jump !== undefined ? ".mint-question-title" : null;
+    if (field) app.querySelector(field)?.focus({ preventScroll: true });
   }
 
   function selectOption(origIdx) {
@@ -640,7 +636,7 @@
 
   function resultConfetti() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "";
-    const colors = ["--color-primary", "--color-accent", "--color-primary-border"];
+    const colors = ["--brand", "--stat-fill", "--brand-hover"];
     return `<div class="result-confetti" aria-hidden="true">${Array.from({ length: 36 }, (_, i) =>
       `<i style="--piece-left:${(i * 37) % 100}%;--piece-delay:${(i % 6) * 0.07}s;--piece-drift:calc(var(--space-8) * ${i % 7 - 3});--piece-turn:${i % 2 ? 1 : -1}turn;--piece-color:var(${colors[i % colors.length]})"></i>`
     ).join("")}</div>`;
@@ -668,11 +664,14 @@
     app.innerHTML = `
       <section class="result-card">
         ${perfect ? resultConfetti() : ""}
-        <div class="score-ring" style="--score:${pct * 3.6}deg"><strong>${pct}%</strong></div>
-        ${perfect ? `<div class="perfect-badge"><span aria-hidden="true">✦</span> Без единого осложнения</div>` : ""}
-        <h1>${escapeHtml(feedback.title)}</h1>
+        <header class="mint-result-head"><div class="eyebrow">Патология · РК ${RK_NUMBER} · Попытка завершена</div></header>
+        <div class="mint-result-summary">
+          <div class="score-ring" style="--score:${pct * 3.6}deg"><strong>${pct}%</strong></div>
+          <div><h1>${escapeHtml(feedback.title)}</h1>
+          <p>${correct} правильных ответов из ${entries.length}</p>
+          ${perfect ? `<div class="perfect-badge">${icon('award')} Без единого осложнения</div>` : ""}</div>
+        </div>
         <p class="result-message">${escapeHtml(feedback.message)}</p>
-        <p>${correct} правильных ответов из ${entries.length}</p>
         ${session.improvement > 0 ? `<p class="result-improvement">На ${pointCountLabel(session.improvement)} лучше прошлой попытки такого же размера в этом режиме!</p>` : ""}
         <div class="result-stats">
           <div class="result-stat"><strong>${correct}</strong><span>правильно</span></div>
@@ -771,14 +770,7 @@
     if (!actionEl) return;
     const action = actionEl.dataset.action;
     if (action === "home") renderHome();
-    if (action === "continue-session") {
-      const saved = loadStoredSession();
-      if (saved) {
-        session = saved;
-        if (session.endsAt && Date.now() >= session.endsAt) finalizeSession();
-        else { if (session.endsAt) startTimer(); renderQuestion(); }
-      } else renderHome();
-    }
+    if (action === "continue-session") resumeSession();
     if (action === "training-settings") renderSettings("training");
     if (action === "exam-settings") renderSettings("exam");
     if (action === "start-training") startConfigured("training");
@@ -796,7 +788,9 @@
     }
     if (action === "prev" && session.index > 0) { session.index -= 1; persistSession(); renderQuestion(); }
     if (action === "finish") {
-      if (confirm("Завершить попытку и показать результат?")) finalizeSession();
+      confirmTrainer("Завершить попытку?", "После завершения откроется результат.", "Завершить", () => {
+        if (session && !session.finished) finalizeSession();
+      });
     }
     if (action === "review-session") renderReview();
     if (action === "repeat-problems") repeatProblems();
@@ -816,19 +810,31 @@
 
   document.getElementById("brandButton").addEventListener("click", renderHome);
   document.getElementById("resetButton").addEventListener("click", () => {
-    if (!confirm("Сбросить всю статистику и список ошибок на этом устройстве?")) return;
-    progress = defaultProgress();
-    saveProgress();
-    clearStoredSession();
-    renderHome();
+    confirmTrainer("Сбросить прогресс РК " + RK_NUMBER + "?", "Будут удалены результаты, ошибки и сохранённая попытка этой РК на устройстве.", "Сбросить", () => {
+      progress = defaultProgress();
+      saveProgress();
+      clearStoredSession();
+      renderHome();
+    });
   });
+
+  function resumeSession() {
+    const saved = loadStoredSession();
+    if (saved) {
+      session = saved;
+      if (session.endsAt && Date.now() >= session.endsAt) finalizeSession();
+      else { if (session.endsAt) startTimer(); renderQuestion(); }
+    } else renderHome();
+  }
 
   if (!QUESTIONS.length) {
     app.innerHTML = `<section class="panel"><h1>База вопросов не загрузилась</h1><p>Проверь файл ${escapeHtml(CONFIG.dataPath || "data/questions.js")}.</p></section>`;
   } else {
     const initialMode = new URLSearchParams(window.location.search).get("mode");
     if (initialMode === "training" || initialMode === "exam") renderSettings(initialMode);
+    else if (initialMode === "resume") resumeSession();
     else if (initialMode === "mistakes") startMistakes();
+    else if (initialMode === "bank") renderQuestionBank();
     else renderHome();
   }
 })();

@@ -139,3 +139,22 @@ test('offline deep links use the cached trainer instead of falling back to catal
   scope.request = { url: 'http://localhost/rk3.html?mode=exam', mode: 'navigate' };
   assert.equal(await vm.runInContext('networkFirst(request)', scope), cachedTrainer);
 });
+
+test('home resume link opens the saved question and keeps the progress counters', () => {
+  const original = app();
+  original.start();
+  original.option(original.questions[0].correct[0]);
+  original.action('check');
+  original.action('next');
+  original.option(3);
+  const savedProgress = original.storage.get(original.config.storageKey);
+
+  const restored = app({ storage: original.storage, search: '?mode=resume' });
+  assert.equal(restored.state().index, 1);
+  assert.deepEqual(restored.state().answers[2].selected, [3]);
+  assert.equal(restored.storage.get(original.config.storageKey), savedProgress);
+  assert.ok(!restored.html().includes('data-action="continue-session"'));
+
+  const empty = app({ search: '?mode=resume' });
+  assert.match(empty.html(), /data-action="training-settings"/);
+});
