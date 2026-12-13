@@ -403,15 +403,6 @@ select { min-height: var(--height-control); border-color: var(--color-line); bor
 .mint-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mint-skip { position: fixed; inset: 8px auto auto 8px; z-index: 70; background: var(--surface); padding: 12px; transform: translateY(-200%); }
 .mint-skip:focus { transform: none; }
-.mint-theme-control { display: inline-flex; align-items: center; gap: 8px; position: relative; width: 44px; height: 44px; flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; }
-.mint-theme-control .ico { position: absolute; inset: 10px; width: 22px; height: 22px; pointer-events: none; }
-.mint-theme-control .mint-theme-chevron { display: none; }
-.mint-theme-control select { position: absolute; inset: 0; cursor: pointer; width: 100%; border: 0; border-radius: inherit; appearance: none; background: transparent; color: transparent; }
-.mint-theme-control select option { background: var(--surface); color: var(--text); }
-.mint-theme-control:hover { background: var(--soft); }
-.mint-theme-control:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
-.mint-theme-control .theme-sun, [data-theme="dark"] .mint-theme-control .theme-moon { display: none; }
-[data-theme="dark"] .mint-theme-control .theme-sun { display: block; }
 .mint-trainer-nav { display: none; }
 .mint-trainer .stat-line strong, .mint-trainer .score-ring strong { color: var(--stat); }
 .mint-trainer .score-ring { background: conic-gradient(var(--stat-fill) var(--score), var(--stat-track) 0); }
