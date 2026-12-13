@@ -84,7 +84,18 @@
       }).join('') + '</ul></details>';
   }
 
-  function createColloquium({ questions, view, title, subtitle, storagePrefix, legacyReviewedKey, sourceGroups }) {
+  function sourceNote(value) {
+    const parts = value.split(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g);
+    const text = parts.map((part, index) => {
+      if (index % 3 === 2) return '';
+      if (index % 3 === 0) return inline(part);
+      return '<a href="' + escape(parts[index + 1]) + '" target="_blank" rel="noopener noreferrer">' +
+        inline(part) + '</a>';
+    }).join('');
+    return '<details class="card micro-rk-details"><summary>Источники</summary><p>' + text + '</p></details>';
+  }
+
+  function createColloquium({ questions, view, title, subtitle, storagePrefix, legacyReviewedKey, sourceGroups, studyCards = false }) {
     const key = storagePrefix + '.status.v1';
     function read(key) {
       try { return JSON.parse(localStorage.getItem(key)); }
@@ -137,15 +148,16 @@
         const percent = questions.length ? Math.round(studied * 100 / questions.length) : 0;
         const visible = questions.filter(question => filters[filter][1](progress.get(question.id)));
         main.innerHTML = breadcrumb + '<header class="intro"><h1>' + escape(title) +
-          '</h1><p>' + escape(subtitle) + ' · ' + questions.length + ' вопросов</p></header>' +
+          '</h1><p>' + escape(subtitle) + ' · ' + questions.length + (studyCards ? ' карточек' : ' вопросов') + '</p></header>' +
           '<div class="micro-rk-count"><span>Изучено: ' + studied + ' из ' + questions.length +
           '</span><strong>' + percent + '%</strong><progress class="micro-rk-progress" aria-label="Завершение коллоквиума" max="100" value="' + percent + '"></progress></div>' +
-          '<nav class="micro-rk-nav micro-rk-filters" aria-label="Фильтры вопросов">' +
+          '<nav class="micro-rk-nav micro-rk-filters" aria-label="' + (studyCards ? 'Фильтры карточек' : 'Фильтры вопросов') + '">' +
           Object.entries(filters).map(([id, [label]]) => link(id === 'all' ? '' : id, label, 'btn secondary', id === filter)).join('') +
-          '</nav><section class="list micro-rk-list" aria-label="Вопросы коллоквиума">' + (visible.length
+          (studyCards ? link('tables', 'Сводная таблица', 'btn secondary') : '') +
+          '</nav><section class="list micro-rk-list" aria-label="' + (studyCards ? 'Карточки препаратов' : 'Вопросы коллоквиума') + '">' + (visible.length
             ? visible.map(question => link(question.number, '<span>' + question.number + '</span><span class="details">' +
               escape(question.official_question) + '</span>' + badge(progress.get(question.id)), 'listrow')).join('')
-            : '<p class="card">В этой категории пока нет вопросов.</p>') + '</section>';
+            : '<p class="card">В этой категории пока нет ' + (studyCards ? 'карточек' : 'вопросов') + '.</p>') + '</section>';
         return;
       }
 
@@ -155,8 +167,8 @@
         const completed = studied === questions.length;
         learningActivity.record({
           disciplineId: 'microbiology', discipline: 'Микробиология', icon: 'microbe',
-          sectionId: view, section: title, materialId: 'theory',
-          type: 'Теория · ' + modes[mode], mode, questionId: q.id,
+          sectionId: view, section: title, materialId: studyCards ? 'drugs' : 'theory',
+          type: (studyCards ? 'Карточки · ' : 'Теория · ') + modes[mode], mode, questionId: q.id,
           progress: { value: studied, total: questions.length, label: 'Изучено' },
           completed, href: '#' + view + '/' + q.number + '/' + mode,
           action: completed ? 'Повторить' : 'Продолжить'
@@ -168,14 +180,14 @@
         : mode === 'exam' ? q.exam_answer.map(block => '<h2>' + inline(block.title) + '</h2>' + prose(block.text)).join('') + comparison(q.comparison)
           : prose(q[mode]);
       const extras = q.markdown_modes
-        ? bibliography(sourceGroups[q.source_group].references)
+        ? q.source_note ? sourceNote(q.source_note) : bibliography(sourceGroups[q.source_group].references)
         : '<details class="card micro-rk-details"><summary>Термины</summary><dl>' + q.terms.map(term =>
           '<dt><strong>' + inline(term.term) + '</strong></dt><dd>' + inline(term.definition) + '</dd>').join('') + '</dl></details>' +
           '<section class="article-section"><h2>Самопроверка</h2>' + q.self_check.map(check =>
           '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
           '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>';
       main.innerHTML = '<article class="mint-reading micro-rk">' + breadcrumb +
-        '<header class="intro"><p>Вопрос ' + q.number + ' из ' + questions.length + '</p><h1>' + escape(q.official_question) + '</h1></header>' +
+        '<header class="intro"><p>' + (studyCards ? 'Карточка ' : 'Вопрос ') + q.number + ' из ' + questions.length + '</p><h1>' + escape(q.official_question) + '</h1></header>' +
         '<nav class="micro-rk-nav" aria-label="Режим изучения">' + Object.entries(modes).map(([id, label]) =>
           link(q.number + '/' + id, label, 'btn secondary', id === mode)).join('') + '</nav>' +
         '<div class="article-section micro-rk-answer">' + answer + '</div>' + extras +
@@ -183,7 +195,7 @@
         '<button id="micro-rk-reviewed" type="button" class="btn secondary" aria-pressed="' + (current === 'studied') + '">' + icon(statuses.studied.icon) + 'Изучено</button>' +
         '<button id="micro-rk-repeat" type="button" class="btn secondary" aria-pressed="' + (current === 'review') + '">' + icon(statuses.review.icon) + 'На повторение</button></div>' +
         '<p id="micro-rk-status" role="status">' + message + '</p>' +
-        '<nav class="micro-rk-nav micro-rk-neighbors" aria-label="Соседние вопросы">' +
+        '<nav class="micro-rk-nav micro-rk-neighbors" aria-label="' + (studyCards ? 'Соседние карточки' : 'Соседние вопросы') + '">' +
           (q.number > 1 ? link((q.number - 1) + '/' + mode, icon('arrow-left') + 'Предыдущий', 'btn secondary') : '') +
           (q.number < questions.length ? link((q.number + 1) + '/' + mode, 'Следующий' + icon('arrow-right'), 'btn micro-rk-next') : '') +
         '</nav></article>';
@@ -207,9 +219,9 @@
     return render;
   }
   window.createMicrobiologyColloquium = createColloquium;
-  window.renderMicrobiologyComparisons = (main, trail, supplements) => {
+  window.renderMicrobiologyComparisons = (main, trail, supplements, title = 'Сравнительные таблицы') => {
     main.innerHTML = '<article class="mint-reading micro-rk">' + trail +
-      '<header class="intro"><h1>Сравнительные таблицы</h1></header>' +
+      '<header class="intro"><h1>' + escape(title) + '</h1></header>' +
       supplements.map(({ title, markdown: body }) =>
         '<details class="card micro-rk-details"><summary>' + escape(title) +
         '</summary><div class="micro-rk-answer">' + markdown(body) + '</div></details>').join('') +

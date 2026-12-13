@@ -1,4 +1,4 @@
-const CACHE_NAME = "pathology-trainer-catalog-v20-medzachet-1";
+const CACHE_NAME = "pathology-trainer-catalog-v21-medzachet-1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const APP_SHELL = [
   "./js/microbiology-rk1.js",
   "./data/microbiology-rk1.js",
   "./data/microbiology-rk4.json",
+  "./data/microbiology-rk4-drugs.json",
   "./js/app.js",
   "./js/pwa.js",
   "./data/questions.js",
@@ -59,7 +60,7 @@ self.addEventListener("activate", event => {
 
 function isLiveResource(request, url) {
   if (request.mode === "navigate") return true;
-  if (url.pathname.endsWith("/data/microbiology-rk4.json")) return true;
+  if (/\/data\/microbiology-rk4(?:-drugs)?\.json$/.test(url.pathname)) return true;
   return [".js", ".css", ".webmanifest", ".html"].some(ext => url.pathname.endsWith(ext));
 }
 

@@ -10,6 +10,8 @@
       {label:'Учебные материалы', detail:'Микробиология · статьи', view:'microbiology', mode:'materials'},
       {label:'Микробиология · РК 1', detail:'III семестр · первый коллоквиум · 20 вопросов', view:'micro-rk1'},
       {label:'Микробиология · РК 4', detail:'V семестр · четвёртый коллоквиум · 20 вопросов', view:'micro-rk4'},
+      {label:'Вакцины · РК 4', detail:'Микробиология · препараты для специфической профилактики', view:'micro-rk4', mode:'prevention'},
+      {label:'Препараты для лечения · РК 4', detail:'Микробиология · 7 учебных карточек', view:'micro-rk4', mode:'treatment'},
       {label:'Дифтерия · Corynebacterium diphtheriae', detail:'Морфология, вирулентность и лабораторная диагностика', view:'micro'},
       {label:'Внутренние болезни', detail:'Материалы скоро появятся', view:'internal'},
       ...window.microbiologyRk1.map(question => ({
@@ -200,10 +202,10 @@
       theory: { icon: 'document', title: 'Теоретические вопросы', count: 20, available: true },
       comparisons: { icon: 'book', title: 'Сравнительные таблицы', available: true },
       cases: { icon: 'clinical', title: 'Ситуационные задачи', count: 12 },
-      prevention: { icon: 'document', title: 'Препараты для специфической профилактики', count: 5 },
-      treatment: { icon: 'document', title: 'Препараты для лечения', count: 7 }
+      prevention: { icon: 'document', title: 'Препараты для специфической профилактики', count: 5, available: true, studyCards: true },
+      treatment: { icon: 'document', title: 'Препараты для лечения', count: 7, available: true, studyCards: true }
     };
-    let rk4Data;
+    const rk4Data = {};
 
     async function microbiologyRk4([section, ...route]) {
       const trail = microCrumb(
@@ -228,28 +230,39 @@
         return;
       }
       const requestedHash = location.hash;
-      if (!rk4Data) {
+      const dataset = item.studyCards ? 'microbiology-rk4-drugs' : 'microbiology-rk4';
+      if (!rk4Data[dataset]) {
         main.innerHTML = sectionTrail + '<p role="status">Загружаем материалы РК-4…</p>';
-        rk4Data = fetch('data/microbiology-rk4.json').then(response => {
+        rk4Data[dataset] = fetch('data/' + dataset + '.json').then(response => {
           if (!response.ok) throw new Error('RK-4 materials are unavailable');
           return response.json();
         });
       }
       try {
-        const data = await rk4Data;
+        const data = await rk4Data[dataset];
         if (location.hash !== requestedHash) return;
         if (section === 'comparisons') {
           window.renderMicrobiologyComparisons(main, sectionTrail, data.supplements);
           return;
         }
-        const renderTheory = window.createMicrobiologyColloquium({
-          questions: data.questions, sourceGroups: data.source_groups,
-          view: 'micro-rk4/theory', title: 'Теоретические вопросы РК-4',
-          subtitle: 'Микробиология · V семестр', storagePrefix: 'medzachet.microbiology.s05.rk04'
+        const cards = item.studyCards && data.sections[section];
+        if (cards && route[0] === 'tables') {
+          const tableTrail = sectionTrail.replace('</nav>', '<span aria-hidden="true">/</span>' +
+            '<a href="#micro-rk4/' + section + '" data-view="micro-rk4" data-mode="' + section + '">' +
+            item.title + '</a></nav>');
+          window.renderMicrobiologyComparisons(main, tableTrail, cards.supplements, 'Сводная таблица');
+          return;
+        }
+        const renderSection = window.createMicrobiologyColloquium({
+          questions: cards ? cards.cards : data.questions, sourceGroups: data.source_groups,
+          view: 'micro-rk4/' + section, title: item.title + ' РК-4',
+          subtitle: 'Микробиология · V семестр',
+          storagePrefix: 'medzachet.microbiology.s05.rk04' + (cards ? '.' + section : ''),
+          studyCards: Boolean(cards)
         });
-        renderTheory(main, route, sectionTrail);
+        renderSection(main, route, sectionTrail);
       } catch {
-        rk4Data = null;
+        delete rk4Data[dataset];
         if (location.hash === requestedHash) {
           main.innerHTML = sectionTrail + '<p role="status">Материалы РК-4 не загрузились. Откройте раздел ещё раз.</p>';
         }
