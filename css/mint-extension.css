@@ -373,7 +373,8 @@
 .micro-rk-details { margin-block: var(--space-2); }
 .micro-rk-details summary { min-height: var(--height-control); padding-block: var(--space-2); cursor: pointer; }
 .micro-rk-details dd { margin: 0 0 var(--space-3); }
-.micro-rk-table { overflow-x: auto; }
+.micro-rk-table { max-inline-size: 100%; overflow-x: auto; }
+.micro-rk-table + :is(p, h2, h3, ul, ol) { margin-block-start: var(--space-4); }
 .micro-rk-table table { border-collapse: collapse; width: 100%; }
 .micro-rk-table :is(th, td) {
   border: 1px solid var(--border);

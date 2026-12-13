@@ -16,8 +16,9 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
   const inline = value => escape(value)
-    .replace(/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g,
-      (_, bold, italic) => bold ? '<strong>' + bold + '</strong>' : '<em>' + italic + '</em>');
+    .replace(/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\x60([^\x60\n]+)\x60/g,
+      (_, bold, italic, code) => bold ? '<strong>' + bold + '</strong>' :
+        italic ? '<em>' + italic + '</em>' : '<code>' + code + '</code>');
   const prose = value => value.trim().split(/\n\s*\n/).map(block => {
     const lines = block.split('\n');
     for (const [tag, prefix] of [['ol', /^\d+\.\s+/], ['ul', /^-\s+/]]) {
@@ -41,7 +42,49 @@
       ).join('') + '</tr>').join('') + '</tbody></table></div>';
   }
 
-  function createColloquium({ questions, view, title, subtitle, storagePrefix, legacyReviewedKey }) {
+  function markdown(value) {
+    const blocks = [];
+    const prefixes = [/^#{4,5} /, /^\|/, /^- /, /^\d+\. /, /^---$/];
+    let previous = null;
+    for (const raw of value.split('\n')) {
+      const line = raw.trim();
+      if (!line) {
+        previous = null;
+        continue;
+      }
+      const kind = prefixes.findIndex(pattern => pattern.test(line));
+      if (kind === previous && kind !== 0 && kind !== 4) blocks.at(-1).lines.push(line);
+      else blocks.push({ kind, lines: [line] });
+      previous = kind;
+    }
+    return blocks.map(({ kind, lines }) => {
+      if (kind === 0) {
+        const [, hashes, title] = /^(#+) (.+)$/.exec(lines[0]);
+        const level = hashes.length - 2;
+        return '<h' + level + '>' + inline(title) + '</h' + level + '>';
+      }
+      if (kind === 1) {
+        const [headers, , ...rows] = lines.map(line => line.slice(1, -1).split('|').map(cell => cell.trim()));
+        return comparison({ headers, rows });
+      }
+      if (kind === 4) return '<hr>';
+      return prose(lines.join('\n'));
+    }).join('');
+  }
+
+  function bibliography(sources) {
+    if (!sources?.length) return '';
+    return '<details class="card micro-rk-details"><summary>Источники пакета</summary><ul>' +
+      sources.map(({ code, label, url }) => {
+        const citation = inline('[' + code + '] ' + (label || url));
+        const link = url?.startsWith('https://')
+          ? '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + citation + '</a>'
+          : citation;
+        return '<li>' + link + '</li>';
+      }).join('') + '</ul></details>';
+  }
+
+  function createColloquium({ questions, view, title, subtitle, storagePrefix, legacyReviewedKey, sourceGroups }) {
     const key = storagePrefix + '.status.v1';
     function read(key) {
       try { return JSON.parse(localStorage.getItem(key)); }
@@ -121,19 +164,21 @@
       }
       recordActivity();
 
-      const answer = mode === 'exam'
-        ? q.exam_answer.map(block => '<h2>' + inline(block.title) + '</h2>' + prose(block.text)).join('') + comparison(q.comparison)
-        : prose(q[mode]);
+      const answer = q.markdown_modes ? markdown(q.markdown_modes[mode])
+        : mode === 'exam' ? q.exam_answer.map(block => '<h2>' + inline(block.title) + '</h2>' + prose(block.text)).join('') + comparison(q.comparison)
+          : prose(q[mode]);
+      const extras = q.markdown_modes
+        ? bibliography(sourceGroups[q.source_group].references)
+        : '<details class="card micro-rk-details"><summary>Термины</summary><dl>' + q.terms.map(term =>
+          '<dt><strong>' + inline(term.term) + '</strong></dt><dd>' + inline(term.definition) + '</dd>').join('') + '</dl></details>' +
+          '<section class="article-section"><h2>Самопроверка</h2>' + q.self_check.map(check =>
+          '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
+          '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>';
       main.innerHTML = '<article class="mint-reading micro-rk">' + breadcrumb +
         '<header class="intro"><p>Вопрос ' + q.number + ' из ' + questions.length + '</p><h1>' + escape(q.official_question) + '</h1></header>' +
         '<nav class="micro-rk-nav" aria-label="Режим изучения">' + Object.entries(modes).map(([id, label]) =>
           link(q.number + '/' + id, label, 'btn secondary', id === mode)).join('') + '</nav>' +
-        '<div class="article-section micro-rk-answer">' + answer + '</div>' +
-        '<details class="card micro-rk-details"><summary>Термины</summary><dl>' + q.terms.map(term =>
-          '<dt><strong>' + inline(term.term) + '</strong></dt><dd>' + inline(term.definition) + '</dd>').join('') + '</dl></details>' +
-        '<section class="article-section"><h2>Самопроверка</h2>' + q.self_check.map(check =>
-          '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
-        '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>' +
+        '<div class="article-section micro-rk-answer">' + answer + '</div>' + extras +
         '<div class="micro-rk-nav micro-rk-actions" role="group" aria-label="Статус изучения">' +
         '<button id="micro-rk-reviewed" type="button" class="btn secondary" aria-pressed="' + (current === 'studied') + '">' + icon(statuses.studied.icon) + 'Изучено</button>' +
         '<button id="micro-rk-repeat" type="button" class="btn secondary" aria-pressed="' + (current === 'review') + '">' + icon(statuses.review.icon) + 'На повторение</button></div>' +
@@ -162,6 +207,14 @@
     return render;
   }
   window.createMicrobiologyColloquium = createColloquium;
+  window.renderMicrobiologyComparisons = (main, trail, supplements) => {
+    main.innerHTML = '<article class="mint-reading micro-rk">' + trail +
+      '<header class="intro"><h1>Сравнительные таблицы</h1></header>' +
+      supplements.map(({ title, markdown: body }) =>
+        '<details class="card micro-rk-details"><summary>' + escape(title) +
+        '</summary><div class="micro-rk-answer">' + markdown(body) + '</div></details>').join('') +
+      '</article>';
+  };
   window.renderMicrobiologyRk1 = createColloquium({
     questions: window.microbiologyRk1,
     view: 'micro-rk1',

@@ -9,6 +9,7 @@
       {label:'Теоретические вопросы', detail:'Микробиология · выбор семестра', view:'microbiology', mode:'theory'},
       {label:'Учебные материалы', detail:'Микробиология · статьи', view:'microbiology', mode:'materials'},
       {label:'Микробиология · РК 1', detail:'III семестр · первый коллоквиум · 20 вопросов', view:'micro-rk1'},
+      {label:'Микробиология · РК 4', detail:'V семестр · четвёртый коллоквиум · 20 вопросов', view:'micro-rk4'},
       {label:'Дифтерия · Corynebacterium diphtheriae', detail:'Морфология, вирулентность и лабораторная диагностика', view:'micro'},
       {label:'Внутренние болезни', detail:'Материалы скоро появятся', view:'internal'},
       ...window.microbiologyRk1.map(question => ({
@@ -29,9 +30,9 @@
     const mintIcon = name => `<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#${name}"></use></svg>`;
     const subjects = [
       ['pathology', 'microscope', 'Патология', 'РК 1 · РК 2 · РК 3', '596 заданий'],
-      ['microbiology', 'microbe', 'Микробиология', 'Теория и учебные материалы', 'III семестр · РК 1']
+      ['microbiology', 'microbe', 'Микробиология', 'Теория и учебные материалы', 'III и V семестры']
     ];
-    const views = ['home', 'catalog', 'progress', 'pathology', 'microbiology', 'micro', 'micro-rk1', 'internal', 'profile', 'about'];
+    const views = ['home', 'catalog', 'progress', 'pathology', 'microbiology', 'micro', 'micro-rk1', 'micro-rk4', 'internal', 'profile', 'about'];
     const progressSummary = () => {
       const records = trainerData.progress();
       const attempts = records.reduce((sum, row) => sum + row.attempts, 0);
@@ -137,6 +138,9 @@
     const microSemesters = [
       { id: 's03', title: 'III семестр', colloquia: [
         { view: 'micro-rk1', title: 'Первый коллоквиум', description: 'РК 1 · ' + window.microbiologyRk1.length + ' вопросов' }
+      ] },
+      { id: 's05', title: 'V семестр', colloquia: [
+        { view: 'micro-rk4', title: 'РК-4', description: 'Четвёртый коллоквиум · 20 теоретических вопросов' }
       ] }
     ];
 
@@ -190,6 +194,66 @@
       }
       main.innerHTML = `${trail}<header class="intro"><h1>${title}</h1></header><section class="list micro-rk-list" aria-label="${title}">${content}</section>`;
       rail.replaceChildren();
+    }
+
+    const rk4Sections = {
+      theory: { icon: 'document', title: 'Теоретические вопросы', count: 20, available: true },
+      comparisons: { icon: 'book', title: 'Сравнительные таблицы', available: true },
+      cases: { icon: 'clinical', title: 'Ситуационные задачи', count: 12 },
+      prevention: { icon: 'document', title: 'Препараты для специфической профилактики', count: 5 },
+      treatment: { icon: 'document', title: 'Препараты для лечения', count: 7 }
+    };
+    let rk4Data;
+
+    async function microbiologyRk4([section, ...route]) {
+      const trail = microCrumb(
+        ['microbiology', 'Теоретические вопросы', 'theory'],
+        ['microbiology', 'V семестр', 'theory/s05']
+      );
+      const sectionTrail = trail.replace('</nav>', '<span aria-hidden="true">/</span><a href="#micro-rk4" data-view="micro-rk4">РК-4</a></nav>');
+      if (!Object.hasOwn(rk4Sections, section)) {
+        main.innerHTML = trail + '<header class="intro"><h1>РК-4</h1><p>Микробиология · V семестр</p></header>' +
+          '<section class="list micro-rk-list" aria-label="Разделы РК-4">' +
+          Object.entries(rk4Sections).map(([mode, item]) => microRow({
+            ...item, view: 'micro-rk4', mode,
+            description: item.count ? (item.available ? 'Доступно: ' : 'Запланировано: ') + item.count +
+              (item.available ? '' : ' · Пока недоступно') : 'Материалы для повторения'
+          })).join('') + '</section>';
+        return;
+      }
+      const item = rk4Sections[section];
+      if (!item.available) {
+        main.innerHTML = sectionTrail + '<header class="intro"><h1>' + item.title +
+          '</h1><p>Запланировано: ' + item.count + ' · Пока недоступно</p></header>';
+        return;
+      }
+      const requestedHash = location.hash;
+      if (!rk4Data) {
+        main.innerHTML = sectionTrail + '<p role="status">Загружаем материалы РК-4…</p>';
+        rk4Data = fetch('data/microbiology-rk4.json').then(response => {
+          if (!response.ok) throw new Error('RK-4 materials are unavailable');
+          return response.json();
+        });
+      }
+      try {
+        const data = await rk4Data;
+        if (location.hash !== requestedHash) return;
+        if (section === 'comparisons') {
+          window.renderMicrobiologyComparisons(main, sectionTrail, data.supplements);
+          return;
+        }
+        const renderTheory = window.createMicrobiologyColloquium({
+          questions: data.questions, sourceGroups: data.source_groups,
+          view: 'micro-rk4/theory', title: 'Теоретические вопросы РК-4',
+          subtitle: 'Микробиология · V семестр', storagePrefix: 'medzachet.microbiology.s05.rk04'
+        });
+        renderTheory(main, route, sectionTrail);
+      } catch {
+        rk4Data = null;
+        if (location.hash === requestedHash) {
+          main.innerHTML = sectionTrail + '<p role="status">Материалы РК-4 не загрузились. Откройте раздел ещё раз.</p>';
+        }
+      }
     }
 
     function micro() {
@@ -318,6 +382,7 @@
       else if (state.view === 'pathology') pathology();
       else if (state.view === 'microbiology') microDiscipline(state.segments);
       else if (state.view === 'micro') micro();
+      else if (state.view === 'micro-rk4') void microbiologyRk4(state.segments);
       else if (state.view === 'micro-rk1') {
         window.renderMicrobiologyRk1(main, state.segments, microCrumb(
           ['microbiology', 'Теоретические вопросы', 'theory'],
@@ -331,8 +396,8 @@
       document.querySelectorAll('[data-primary], .subnav [data-view], .mint-profile-link[data-view]').forEach(item => {
         const selected = item.hasAttribute('data-primary') ? activeTab : state.view;
         const direction = state.view === 'micro' ? 'materials'
-          : state.view === 'micro-rk1' ? 'theory' : state.segments[0];
-        const inMicrobiology = ['microbiology', 'micro', 'micro-rk1'].includes(state.view);
+          : ['micro-rk1', 'micro-rk4'].includes(state.view) ? 'theory' : state.segments[0];
+        const inMicrobiology = ['microbiology', 'micro', 'micro-rk1', 'micro-rk4'].includes(state.view);
         const current = item.dataset.view === 'microbiology' && inMicrobiology
           ? item.dataset.mode === direction : item.dataset.view === selected;
         if (current) item.setAttribute('aria-current', 'page');
