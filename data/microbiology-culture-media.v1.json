@@ -1,0 +1,636 @@
+{
+  "schema_version": "1.0.0",
+  "addon_id": "microbiology-culture-media",
+  "base_schema_version": "1.0.0",
+  "content_status": "educational_supplement_for_review",
+  "locale": "ru-RU",
+  "source_policy": "Справочные ассоциации, не лабораторный протокол. Не заменяет исходные условия или пять полей ответа. Точные среды в условиях не названы. Общие среды не выдавать за применённые в РК-4.",
+  "sources": {
+    "RK4_CAND": {
+      "title": "Биологические свойства возбудителей и микробиологическая диагностика кандидоза и дерматомикозов.pdf; теоретический пакет РК-4, вопрос 3",
+      "scope": "Сабуро, культуральная диагностика Candida; источник курса, не сведения о конкретном посеве"
+    },
+    "RK4_GC": {
+      "title": "Microbiology_RK4_Questions_05-08.md, вопрос 5",
+      "scope": "Шоколадный агар, среда Тайера — Мартина; ранее подготовленная теория"
+    },
+    "GC_REVIEW": {
+      "title": "Culture and Identification of Neisseria gonorrhoeae: A Narrative Review of Current Laboratory Methods",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13849347/"
+    },
+    "YEAST": {
+      "title": "Yeasts, Microbiology Spectrum",
+      "url": "https://journals.asm.org/doi/full/10.1128/microbiolspec.dmih2-0030-2016"
+    },
+    "IDSA": {
+      "title": "IDSA Candidiasis guideline (2016)",
+      "url": "https://academic.oup.com/cid/article/62/4/e1/2462830"
+    },
+    "ENDO": {
+      "title": "Thermo Scientific Oxoid Endo Agar: описание диагностического признака",
+      "url": "https://www.thermofisher.com/order/catalog/product/CM0479B"
+    },
+    "BLOOD": {
+      "title": "Universidad Miguel Hernández — Hemolytic capacity",
+      "url": "https://docenciamicrobiologia.umh.es/en/indice-de-practicas/5-identificacion-bacteriana/capacidad-hemolitica/"
+    },
+    "YOLK": {
+      "title": "Исторические методические указания, приказ 535 — ориентировочная идентификация стафилококков (не актуальный клинический норматив)",
+      "url": "https://files.stroyinf.ru/Data2/1/4293724/4293724368.htm"
+    },
+    "BASAL": {
+      "title": "Традиционные учебные названия МПА и МПБ; обзор общих принципов питательных сред",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4284306/"
+    },
+    "TU": {
+      "title": "CDC — Clinical Testing and Diagnosis for Tularemia",
+      "url": "https://www.cdc.gov/tularemia/hcp/diagnosis-testing/index.html"
+    },
+    "MG": {
+      "title": "CDC — Mycoplasma genitalium",
+      "url": "https://www.cdc.gov/std/treatment-guidelines/mycoplasmagenitalium.htm"
+    },
+    "GC": {
+      "title": "CDC — Gonococcal Infections Among Adolescents and Adults",
+      "url": "https://www.cdc.gov/std/treatment-guidelines/gonorrhea-adults.htm"
+    },
+    "BASE": {
+      "title": "micro_rk4_situational_cases.json — исходные условия, ответы и записи с занятия",
+      "scope": "Не изменять оригинальную базу."
+    }
+  },
+  "roles": {
+    "primary_system": "Тип первичной системы; конкретная среда не указана",
+    "additional": "Дополнительное исследование по показаниям",
+    "reference": "Учебная справка, не факт задачи"
+  },
+  "media": [
+    {
+      "id": "blood-agar",
+      "name": "Кровяной агар",
+      "abbreviation": "КА",
+      "aliases": [],
+      "types": [
+        "обогащённая",
+        "дифференциально-диагностическая"
+      ],
+      "form": "плотная",
+      "association": "Стрептококки → гемолиз",
+      "purpose": "Поддерживает рост ряда бактерий; позволяет оценивать изменения среды вокруг колоний.",
+      "readout": "α — изменение окраски вокруг колонии; β — прозрачная зона; γ — без видимого гемолиза.",
+      "limitations": "Тип гемолиза не определяет вид сам по себе.",
+      "visual": {
+        "kind": "hemolysis",
+        "schematic": true
+      },
+      "source_refs": [
+        "BLOOD"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "endo-agar",
+      "name": "Среда Эндо",
+      "abbreviation": "Эндо",
+      "aliases": [
+        "агар Эндо"
+      ],
+      "types": [
+        "дифференциально-диагностическая",
+        "селективная"
+      ],
+      "form": "плотная",
+      "association": "Энтеробактерии → ферментация лактозы",
+      "purpose": "Различение лактозоположительных и лактозоотрицательных кишечных бактерий.",
+      "readout": "Лактозоположительные — окрашенные колонии; у типичной E. coli возможен металлический блеск; лактозоотрицательные — бледные/бесцветные.",
+      "limitations": "Окраска и блеск не заменяют идентификацию.",
+      "visual": {
+        "kind": "lactose",
+        "schematic": true
+      },
+      "source_refs": [
+        "ENDO"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "egg-yolk-salt-agar",
+      "name": "Желточно-солевой агар",
+      "abbreviation": "ЖСА",
+      "aliases": [
+        "желточно солевой агар"
+      ],
+      "types": [
+        "селективная",
+        "дифференциально-диагностическая"
+      ],
+      "form": "плотная",
+      "association": "Стафилококки → лецитиназная активность",
+      "purpose": "Учебная среда для различения стафилококков по росту и ферментативным признакам.",
+      "readout": "Помутнение/опалесценция вокруг колонии при положительной лецитиназной реакции.",
+      "limitations": "Признак вариабелен; не доказывает S. aureus самостоятельно. Не смешивать ЖСА с маннитол-солевым агаром.",
+      "visual": {
+        "kind": "lecithinase",
+        "schematic": true
+      },
+      "source_refs": [
+        "YOLK"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "meat-peptone-agar",
+      "name": "Мясопептонный агар",
+      "abbreviation": "МПА",
+      "aliases": [],
+      "types": [
+        "основная",
+        "общего назначения"
+      ],
+      "form": "плотная",
+      "association": "Нет специфической ассоциации",
+      "purpose": "Традиционная базовая плотная среда для нетребовательных бактерий.",
+      "readout": "Изолированные колонии; оценивают общие культуральные признаки.",
+      "limitations": "Не универсальна для требовательных микроорганизмов; рост не определяет вид.",
+      "visual": {
+        "kind": "generic-plate",
+        "schematic": true
+      },
+      "source_refs": [
+        "BASAL"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "meat-peptone-broth",
+      "name": "Мясопептонный бульон",
+      "abbreviation": "МПБ",
+      "aliases": [],
+      "types": [
+        "основная",
+        "общего назначения"
+      ],
+      "form": "жидкая",
+      "association": "Рост в бульоне ≠ идентификация",
+      "purpose": "Традиционная базовая жидкая среда.",
+      "readout": "Может наблюдаться помутнение, осадок или поверхностная плёнка.",
+      "limitations": "Не путать с флаконом гемокультуры; внешний вид не определяет вид.",
+      "visual": {
+        "kind": "generic-broth",
+        "schematic": true
+      },
+      "source_refs": [
+        "BASAL"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "sabouraud",
+      "name": "Среда Сабуро",
+      "abbreviation": "Сабуро",
+      "aliases": [
+        "агар Сабуро",
+        "декстрозный агар Сабуро"
+      ],
+      "types": [
+        "специализированная"
+      ],
+      "form": "плотная (есть жидкие варианты)",
+      "association": "Грибы → Candida, дерматофиты",
+      "purpose": "Микологическое исследование и получение культуры грибов.",
+      "readout": "Дрожжеподобные колонии Candida обычно светлые, кремовые; вид требует отдельной идентификации.",
+      "limitations": "Не считать любые кремовые колонии Candida tropicalis.",
+      "visual": {
+        "kind": "yeast-plate",
+        "schematic": true
+      },
+      "source_refs": [
+        "RK4_CAND",
+        "YEAST"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "blood-culture-broth",
+      "name": "Флакон для гемокультуры",
+      "abbreviation": "Гемокультура",
+      "aliases": [],
+      "types": [
+        "специализированная"
+      ],
+      "form": "жидкая",
+      "association": "Кровь → обнаружение роста → идентификация",
+      "purpose": "Обнаружение микроорганизмов в крови; формуляция зависит от системы.",
+      "readout": "Сигнал роста требует последующей идентификации. В современных системах не обязательно видно помутнение.",
+      "limitations": "В задаче №2 точный состав/название среды не дано. Это класс системы, а не конкретная рецептура.",
+      "visual": {
+        "kind": "blood-culture-bottle",
+        "schematic": true
+      },
+      "source_refs": [
+        "BASE",
+        "IDSA"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "chromogenic-yeast",
+      "name": "Хромогенная среда для дрожжей",
+      "abbreviation": "Хромогенная среда",
+      "aliases": [],
+      "types": [
+        "дифференциально-диагностическая"
+      ],
+      "form": "плотная",
+      "association": "Candida → предварительное различение видов",
+      "purpose": "Предварительная дифференциация дрожжей по характерным для конкретной среды реакциям.",
+      "readout": "Окраска зависит от вида и используемой среды.",
+      "limitations": "Не указывать универсальный цвет C. tropicalis; подтвердить идентификацию.",
+      "visual": {
+        "kind": "chromogenic-plate",
+        "schematic": true
+      },
+      "source_refs": [
+        "RK4_CAND",
+        "YEAST"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "chocolate-agar",
+      "name": "Шоколадный агар",
+      "abbreviation": "ША",
+      "aliases": [],
+      "types": [
+        "обогащённая"
+      ],
+      "form": "плотная",
+      "association": "Требовательные бактерии",
+      "purpose": "Обогащённая среда, упоминаемая в теории гонококковой диагностики.",
+      "readout": "Рост колоний требует видовой идентификации.",
+      "limitations": "Не предназначен для оценки гемолиза как кровяной агар.",
+      "visual": {
+        "kind": "enriched-plate",
+        "schematic": true
+      },
+      "source_refs": [
+        "RK4_GC",
+        "GC_REVIEW"
+      ],
+      "scope": "educational_reference"
+    },
+    {
+      "id": "thayer-martin",
+      "name": "Среда Тайера — Мартина",
+      "abbreviation": "ТМ",
+      "aliases": [
+        "Тайера-Мартина"
+      ],
+      "types": [
+        "обогащённая",
+        "селективная"
+      ],
+      "form": "плотная",
+      "association": "Гонококки → селективная среда",
+      "purpose": "Учебная ассоциация с культуральным исследованием на гонококк.",
+      "readout": "Рост не равнозначен окончательной идентификации.",
+      "limitations": "В задачах №10 и №11 посев не выполнен; лишь возможное дополнительное исследование.",
+      "visual": {
+        "kind": "selective-plate",
+        "schematic": true
+      },
+      "source_refs": [
+        "RK4_GC",
+        "GC_REVIEW",
+        "GC"
+      ],
+      "scope": "educational_reference"
+    }
+  ],
+  "case_overlays": {
+    "micro-s5-rk4-case-01": {
+      "case_id": "micro-s5-rk4-case-01",
+      "status": "additional_if_indicated",
+      "heading": "Если потребуется посев",
+      "summary": "Основной метод — микроскопия. Среда Сабуро относится к дополнительному микологическому исследованию по показаниям.",
+      "media": [
+        {
+          "medium_id": "sabouraud",
+          "role": "additional"
+        },
+        {
+          "medium_id": "chromogenic-yeast",
+          "role": "reference"
+        }
+      ],
+      "highlight_terms": [
+        "микроскопия",
+        "среда Сабуро",
+        "идентификация вида"
+      ],
+      "source_refs": [
+        "BASE",
+        "RK4_CAND"
+      ],
+      "clinical_boundary": "Не показывать посев как уже выполненный."
+    },
+    "micro-s5-rk4-case-02": {
+      "case_id": "micro-s5-rk4-case-02",
+      "status": "primary_culture",
+      "heading": "Культуральный метод — гемокультура",
+      "summary": "Кровь → жидкая среда во флаконе гемокультуры → обнаружение роста → идентификация C. tropicalis. Сабуро и хромогенные среды — учебные примеры последующей работы с грибковой культурой, а не установленный факт задачи.",
+      "media": [
+        {
+          "medium_id": "blood-culture-broth",
+          "role": "primary_system"
+        },
+        {
+          "medium_id": "sabouraud",
+          "role": "reference"
+        },
+        {
+          "medium_id": "chromogenic-yeast",
+          "role": "reference"
+        }
+      ],
+      "highlight_terms": [
+        "гемокультура",
+        "жидкая питательная среда",
+        "Candida tropicalis",
+        "идентификация"
+      ],
+      "source_refs": [
+        "BASE",
+        "IDSA",
+        "RK4_CAND",
+        "YEAST"
+      ],
+      "clinical_boundary": "Точная среда и внешний вид роста в условии не указаны. Не заменять гемокультуру чашкой Сабуро."
+    },
+    "micro-s5-rk4-case-04": {
+      "case_id": "micro-s5-rk4-case-04",
+      "status": "specialist_only",
+      "heading": "Бактериологический метод",
+      "summary": "В условии указано выделение F. tularensis. Конкретная среда не названа; исследование и подтверждение выполняются специализированной лабораторией.",
+      "media": [],
+      "highlight_terms": [
+        "выделение возбудителя",
+        "Francisella tularensis"
+      ],
+      "source_refs": [
+        "BASE",
+        "TU"
+      ],
+      "clinical_boundary": "Без рецептур, условий выращивания или симуляции выбора среды для этого возбудителя."
+    },
+    "micro-s5-rk4-case-03": {
+      "case_id": "micro-s5-rk4-case-03",
+      "status": "not_applicable",
+      "heading": "Питательная среда в задаче не применяется",
+      "summary": "Основной метод — серологическая реакция. Диагностикум и реагенты не следует называть питательными средами.",
+      "media": [],
+      "highlight_terms": [],
+      "source_refs": [
+        "BASE"
+      ],
+      "clinical_boundary": ""
+    },
+    "micro-s5-rk4-case-05": {
+      "case_id": "micro-s5-rk4-case-05",
+      "status": "not_applicable",
+      "heading": "Питательная среда в задаче не применяется",
+      "summary": "Основной метод — серологическая реакция. Диагностикум и реагенты не следует называть питательными средами.",
+      "media": [],
+      "highlight_terms": [],
+      "source_refs": [
+        "BASE"
+      ],
+      "clinical_boundary": ""
+    },
+    "micro-s5-rk4-case-06": {
+      "case_id": "micro-s5-rk4-case-06",
+      "status": "not_applicable",
+      "heading": "Питательная среда в задаче не применяется",
+      "summary": "Основной метод — серологическая реакция. Диагностикум и реагенты не следует называть питательными средами.",
+      "media": [],
+      "highlight_terms": [],
+      "source_refs": [
+        "BASE"
+      ],
+      "clinical_boundary": ""
+    },
+    "micro-s5-rk4-case-07": {
+      "case_id": "micro-s5-rk4-case-07",
+      "status": "not_applicable",
+      "heading": "Питательная среда в задаче не применяется",
+      "summary": "Основной метод — серологическая реакция. Диагностикум и реагенты не следует называть питательными средами.",
+      "media": [],
+      "highlight_terms": [],
+      "source_refs": [
+        "BASE"
+      ],
+      "clinical_boundary": ""
+    },
+    "micro-s5-rk4-case-09": {
+      "case_id": "micro-s5-rk4-case-09",
+      "status": "not_applicable",
+      "heading": "Питательная среда в задаче не применяется",
+      "summary": "Основной метод — серологическая реакция. Диагностикум и реагенты не следует называть питательными средами.",
+      "media": [],
+      "highlight_terms": [],
+      "source_refs": [
+        "BASE"
+      ],
+      "clinical_boundary": ""
+    },
+    "micro-s5-rk4-case-08": {
+      "case_id": "micro-s5-rk4-case-08",
+      "status": "not_applicable",
+      "heading": "Питательная среда в задаче не применяется",
+      "summary": "Основной метод — темнопольная микроскопия; дальнейшее подтверждение описано в полном ответе.",
+      "media": [],
+      "highlight_terms": [],
+      "source_refs": [
+        "BASE"
+      ],
+      "clinical_boundary": ""
+    },
+    "micro-s5-rk4-case-10": {
+      "case_id": "micro-s5-rk4-case-10",
+      "status": "additional_if_indicated",
+      "heading": "Культуральное исследование — дополнительное",
+      "summary": "Основной метод задачи — РСК (историческая учебная реакция). Для современного уточнения — ПЦР/NAAT; при показаниях к посеву справочно показывать специальные среды.",
+      "media": [
+        {
+          "medium_id": "thayer-martin",
+          "role": "additional"
+        },
+        {
+          "medium_id": "chocolate-agar",
+          "role": "reference"
+        }
+      ],
+      "highlight_terms": [
+        "ПЦР/NAAT",
+        "посев",
+        "чувствительность"
+      ],
+      "source_refs": [
+        "BASE",
+        "RK4_GC",
+        "GC_REVIEW",
+        "GC"
+      ],
+      "clinical_boundary": "Не утверждать, что эти среды использованы в исходном исследовании."
+    },
+    "micro-s5-rk4-case-11": {
+      "case_id": "micro-s5-rk4-case-11",
+      "status": "additional_if_indicated",
+      "heading": "Культуральное исследование — дополнительное",
+      "summary": "Основной метод задачи — микроскопия. Для современного уточнения — ПЦР/NAAT; при показаниях к посеву справочно показывать специальные среды.",
+      "media": [
+        {
+          "medium_id": "thayer-martin",
+          "role": "additional"
+        },
+        {
+          "medium_id": "chocolate-agar",
+          "role": "reference"
+        }
+      ],
+      "highlight_terms": [
+        "ПЦР/NAAT",
+        "посев",
+        "чувствительность"
+      ],
+      "source_refs": [
+        "BASE",
+        "RK4_GC",
+        "GC_REVIEW",
+        "GC"
+      ],
+      "clinical_boundary": "Не утверждать, что эти среды использованы в исходном исследовании."
+    },
+    "micro-s5-rk4-case-12": {
+      "case_id": "micro-s5-rk4-case-12",
+      "status": "not_applicable",
+      "heading": "Прямая РИФ — не посев",
+      "summary": "Антитела с флюорохромом — диагностический реагент, не питательная среда. При необходимости уточнения M. genitalium предпочтительны валидированные молекулярные методы.",
+      "media": [],
+      "highlight_terms": [
+        "прямая РИФ",
+        "диагностический реагент"
+      ],
+      "source_refs": [
+        "BASE",
+        "MG"
+      ],
+      "clinical_boundary": "Не добавлять универсальную культуральную среду для микоплазм без видовой идентификации."
+    }
+  },
+  "exercises": [
+    {
+      "id": "q-media-01",
+      "question": "Какая среда в учебной ассоциации связана с грибами Candida?",
+      "options": [
+        "sabouraud",
+        "endo-agar",
+        "egg-yolk-salt-agar"
+      ],
+      "correct_id": "sabouraud",
+      "explanation": "Сабуро — микологическая среда; Эндо и ЖСА относятся к другим учебным группам.",
+      "case_id": null,
+      "scope": "learning"
+    },
+    {
+      "id": "q-media-02",
+      "question": "Что в задаче №2 относится к первичному исследованию крови?",
+      "options": [
+        "blood-culture-broth",
+        "sabouraud",
+        "meat-peptone-agar"
+      ],
+      "correct_id": "blood-culture-broth",
+      "explanation": "В задаче речь о гемокультуре; Сабуро — справочная среда для грибковой культуры.",
+      "case_id": "micro-s5-rk4-case-02",
+      "scope": "learning"
+    },
+    {
+      "id": "q-media-03",
+      "question": "Где оценивают тип гемолиза?",
+      "options": [
+        "blood-agar",
+        "chocolate-agar",
+        "endo-agar"
+      ],
+      "correct_id": "blood-agar",
+      "explanation": "Кровяной агар позволяет различать видимые изменения вокруг колоний.",
+      "case_id": null,
+      "scope": "learning"
+    },
+    {
+      "id": "q-media-04",
+      "question": "Какая среда связана с различением по ферментации лактозы?",
+      "options": [
+        "egg-yolk-salt-agar",
+        "endo-agar",
+        "sabouraud"
+      ],
+      "correct_id": "endo-agar",
+      "explanation": "Эндо — дифференциация кишечных бактерий по лактозе.",
+      "case_id": null,
+      "scope": "learning"
+    },
+    {
+      "id": "q-media-05",
+      "question": "Какая среда связана с лецитиназным признаком стафилококков?",
+      "options": [
+        "blood-agar",
+        "egg-yolk-salt-agar",
+        "meat-peptone-broth"
+      ],
+      "correct_id": "egg-yolk-salt-agar",
+      "explanation": "ЖСА — традиционная ассоциация; признак не доказывает вид.",
+      "case_id": null,
+      "scope": "learning"
+    },
+    {
+      "id": "q-media-06",
+      "question": "Какая из этих основных сред жидкая?",
+      "options": [
+        "meat-peptone-agar",
+        "meat-peptone-broth",
+        "blood-agar"
+      ],
+      "correct_id": "meat-peptone-broth",
+      "explanation": "МПБ — бульон; МПА — плотный агар.",
+      "case_id": null,
+      "scope": "learning"
+    },
+    {
+      "id": "q-media-07",
+      "question": "Какая из этих сред связана с селективным посевом на гонококк (справочно, не выполненный тест)?",
+      "options": [
+        "thayer-martin",
+        "endo-agar",
+        "egg-yolk-salt-agar"
+      ],
+      "correct_id": "thayer-martin",
+      "explanation": "Тайера — Мартина — учебная ассоциация; в задачах №10/11 посев только по показаниям.",
+      "case_id": "micro-s5-rk4-case-11",
+      "scope": "learning"
+    },
+    {
+      "id": "q-media-08",
+      "question": "Какая среда не предназначена для оценки гемолиза как на кровяном агаре?",
+      "options": [
+        "chocolate-agar",
+        "blood-agar"
+      ],
+      "correct_id": "chocolate-agar",
+      "explanation": "Шоколадный и кровяной агар различаются по диагностической функции.",
+      "case_id": null,
+      "scope": "learning"
+    }
+  ]
+}

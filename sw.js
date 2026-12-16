@@ -1,4 +1,4 @@
-const CACHE_NAME = "pathology-trainer-catalog-v21-medzachet-1";
+const CACHE_NAME = "pathology-trainer-catalog-v24-medzachet-1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./css/mint-tokens.css",
   "./css/mint-catalog.css",
   "./css/mint-extension.css",
+  "./css/microbiology-rk4-cases.css",
   "./js/mint-theme.js",
   "./js/mint-progress.js",
   "./assets/mint/icons.svg",
@@ -18,9 +19,13 @@ const APP_SHELL = [
   "./css/unified.css",
   "./js/catalog.js",
   "./js/microbiology-rk1.js",
+  "./js/microbiology-rk4-cases.js",
+  "./js/microbiology-culture-media.js",
   "./data/microbiology-rk1.js",
   "./data/microbiology-rk4.json",
   "./data/microbiology-rk4-drugs.json",
+  "./data/microbiology-rk4-cases.json",
+  "./data/microbiology-culture-media.v1.json",
   "./js/app.js",
   "./js/pwa.js",
   "./data/questions.js",
@@ -60,7 +65,7 @@ self.addEventListener("activate", event => {
 
 function isLiveResource(request, url) {
   if (request.mode === "navigate") return true;
-  if (/\/data\/microbiology-rk4(?:-drugs)?\.json$/.test(url.pathname)) return true;
+  if (/\/data\/microbiology-rk4(?:-drugs|-cases)?\.json$/.test(url.pathname)) return true;
   return [".js", ".css", ".webmanifest", ".html"].some(ext => url.pathname.endsWith(ext));
 }
 

@@ -10,6 +10,7 @@
       {label:'Учебные материалы', detail:'Микробиология · статьи', view:'microbiology', mode:'materials'},
       {label:'Микробиология · РК 1', detail:'III семестр · первый коллоквиум · 20 вопросов', view:'micro-rk1'},
       {label:'Микробиология · РК 4', detail:'V семестр · четвёртый коллоквиум · 20 вопросов', view:'micro-rk4'},
+      {label:'Ситуационные задачи · РК 4', detail:'Клинические задачи · Микробиология · V семестр', view:'micro-rk4', mode:'cases'},
       {label:'Вакцины · РК 4', detail:'Микробиология · препараты для специфической профилактики', view:'micro-rk4', mode:'prevention'},
       {label:'Препараты для лечения · РК 4', detail:'Микробиология · 7 учебных карточек', view:'micro-rk4', mode:'treatment'},
       {label:'Дифтерия · Corynebacterium diphtheriae', detail:'Морфология, вирулентность и лабораторная диагностика', view:'micro'},
@@ -183,14 +184,13 @@
       } else if (direction === 'clinical') {
         title = 'Клинические задачи';
         trail = microCrumb();
-        content = '<p>Доступных задач пока нет.</p>';
+        content = microRow({ icon: 'clinical', title: 'Ситуационные задачи РК-4',
+          description: 'V семестр · 12 задач', view: 'micro-rk4', mode: 'cases' });
       } else {
         content = microRow({ icon: 'document', title: 'Теоретические вопросы', description: 'Выбор семестра и коллоквиума',
           view: 'microbiology', mode: 'theory' }) +
-          `<div class="listrow" aria-label="Клинические задачи пока недоступны">
-            <span class="mint-art">${mintIcon('clinical')}</span>
-            <div class="details"><h2>Клинические задачи</h2><span class="tag">Пока недоступны</span></div>
-          </div>` +
+          microRow({ icon: 'clinical', title: 'Клинические задачи', description: 'Ситуационные задачи V семестра',
+            view: 'microbiology', mode: 'clinical' }) +
           microRow({ icon: 'book', title: 'Учебные материалы', description: 'Статьи по микробиологии',
             view: 'microbiology', mode: 'materials' });
       }
@@ -201,7 +201,7 @@
     const rk4Sections = {
       theory: { icon: 'document', title: 'Теоретические вопросы', count: 20, available: true },
       comparisons: { icon: 'book', title: 'Сравнительные таблицы', available: true },
-      cases: { icon: 'clinical', title: 'Ситуационные задачи', count: 12 },
+      cases: { icon: 'clinical', title: 'Ситуационные задачи', count: 12, available: true },
       prevention: { icon: 'document', title: 'Препараты для специфической профилактики', count: 5, available: true, studyCards: true },
       treatment: { icon: 'document', title: 'Препараты для лечения', count: 7, available: true, studyCards: true }
     };
@@ -230,7 +230,8 @@
         return;
       }
       const requestedHash = location.hash;
-      const dataset = item.studyCards ? 'microbiology-rk4-drugs' : 'microbiology-rk4';
+      const dataset = section === 'cases' ? 'microbiology-rk4-cases'
+        : item.studyCards ? 'microbiology-rk4-drugs' : 'microbiology-rk4';
       if (!rk4Data[dataset]) {
         main.innerHTML = sectionTrail + '<p role="status">Загружаем материалы РК-4…</p>';
         rk4Data[dataset] = fetch('data/' + dataset + '.json').then(response => {
@@ -241,6 +242,21 @@
       try {
         const data = await rk4Data[dataset];
         if (location.hash !== requestedHash) return;
+        if (section === 'cases') {
+          const mediaDataset = 'microbiology-culture-media.v1';
+          rk4Data[mediaDataset] ??= fetch('data/' + mediaDataset + '.json').then(response => {
+            if (!response.ok) throw new Error('Culture media atlas is unavailable');
+            return response.json();
+          }).catch(() => {
+            delete rk4Data[mediaDataset];
+            return null;
+          });
+          const media = await rk4Data[mediaDataset];
+          if (location.hash !== requestedHash) return;
+          const casesTrail = microCrumb(['microbiology', 'V семестр', 'theory/s05'], ['micro-rk4', 'РК-4']);
+          window.renderMicrobiologyRk4Cases(main, route, casesTrail, { ...data, media });
+          return;
+        }
         if (section === 'comparisons') {
           window.renderMicrobiologyComparisons(main, sectionTrail, data.supplements);
           return;
@@ -409,6 +425,7 @@
       document.querySelectorAll('[data-primary], .subnav [data-view], .mint-profile-link[data-view]').forEach(item => {
         const selected = item.hasAttribute('data-primary') ? activeTab : state.view;
         const direction = state.view === 'micro' ? 'materials'
+          : state.view === 'micro-rk4' && state.segments[0] === 'cases' ? 'clinical'
           : ['micro-rk1', 'micro-rk4'].includes(state.view) ? 'theory' : state.segments[0];
         const inMicrobiology = ['microbiology', 'micro', 'micro-rk1', 'micro-rk4'].includes(state.view);
         const current = item.dataset.view === 'microbiology' && inMicrobiology
