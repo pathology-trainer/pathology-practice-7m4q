@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 144"><defs>
+<linearGradient id="metal"><stop stop-color="#78b7b0"/><stop offset=".24" stop-color="#fafffc"/><stop offset=".58" stop-color="#d5ede6"/><stop offset="1" stop-color="#5e9996"/></linearGradient>
+<linearGradient id="ink" x2=".36" y2="1"><stop stop-color="#377874"/><stop offset="1" stop-color="#082c32"/></linearGradient>
+<linearGradient id="jade" x2=".28" y2="1"><stop stop-color="#a9ffdf"/><stop offset=".45" stop-color="#36cda7"/><stop offset="1" stop-color="#00635a"/></linearGradient>
+<radialGradient id="glass" cx=".32" cy=".21" r=".86"><stop stop-color="#d9fff2"/><stop offset=".56" stop-color="#50dbb2"/><stop offset=".89" stop-color="#038976"/><stop offset="1" stop-color="#005044"/></radialGradient>
+</defs><ellipse cx="82" cy="131" rx="58" ry="7" fill="#063c39" opacity=".14"/><g stroke-linecap="round" stroke-linejoin="round"><path d="M10 37Q47 20 80 42Q113 20 150 37V123Q109 111 80 130Q51 111 10 123Z" fill="url(#ink)"/>
+<path d="M16 29Q49 17 80 35Q114 14 144 29V114Q110 104 80 121Q50 104 16 114Z" fill="url(#jade)"/>
+<path d="M23 19Q55 11 80 32V114Q55 95 23 103ZM137 19Q105 11 80 32V114Q105 95 137 103Z" fill="url(#metal)" stroke="#69978c"/>
+<path d="M34 41l29 7m-29 9 29 7m-29 9 19 4m45-15 26-6m-26 22 26-6" stroke="#347870" stroke-width="5"/>
+<path d="M102 19L118 15V51L110 45L102 54Z" fill="url(#jade)"/></g></svg>

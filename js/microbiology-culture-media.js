@@ -20,7 +20,7 @@
     ).join('');
   }
 
-  const plate = '<circle cx="24" cy="24" r="20"/>';
+  const plate = '<circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="20" fill="var(--brand-soft)"/><path d="M9 17Q12 10 19 8" stroke-width="1.6"/>';
   const colony = '<circle cx="24" cy="24" r="3" fill="currentColor"/>';
   const halo = '<circle cx="24" cy="24" r="11"/>';
   const bottle = '<path d="M17 5h14v8l5 7v20H12V20l5-7z"/>';
@@ -42,11 +42,24 @@
     'yeast-plate': [['Условные дрожжеподобные колонии', plate + '<circle cx="17" cy="20" r="4"/><circle cx="29" cy="19" r="3"/><circle cx="25" cy="31" r="5"/>']]
   };
 
-  function diagram(medium) {
+  function diagram(medium, compact = false) {
     const entries = diagrams[medium.visual.kind] ?? [['Плотная среда в чашке', plate]];
-    return `<div class="rk4-media-diagrams">${entries.map(([label, drawing]) => `
-      <figure><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor"
-        aria-hidden="true">${drawing}</svg><figcaption>${escape(label)}</figcaption></figure>`).join('')}</div>`;
+    return `<div class="plate-study"><p class="rk4-case-muted">Учебная схема · не результат задачи</p>
+      <div class="rk4-media-diagrams">${entries.map(([label, drawing]) => `
+        <label class="plate-view"><input type="checkbox" class="mint-sr" aria-label="Увеличить схему · ${escape(label)}">
+          <svg width="88" height="88" viewBox="0 0 48 48" fill="none" stroke="currentColor"
+            aria-hidden="true">${drawing}</svg><span>${escape(label)}</span>
+          <small aria-hidden="true"></small></label>`).join('')}</div>
+      ${compact ? `<p>${escape(medium.readout)}</p>` :
+        `<details><summary>Как читать схему</summary><p>${escape(medium.readout)}</p></details>`}</div>`;
+  }
+
+  function comparison(data) {
+    return `<details class="media-pair"><summary>Сравнить две среды</summary>
+      <div class="media-columns">${[0, 1].map(index => `<section>
+        <label>Среда ${index + 1}<select data-pair>${data.media.map((medium, i) =>
+          `<option value="${i}" ${i === index ? 'selected' : ''}>${escape(name(medium))}</option>`).join('')}</select></label>
+        <div aria-live="polite"></div></section>`).join('')}</div></details>`;
   }
 
   function card(data, medium) {
@@ -56,7 +69,7 @@
       ${diagram(medium)}
       <dl>${[
         ['Назначение', medium.purpose], ['Как запомнить', medium.association],
-        ['Как читать результат', medium.readout], ['Ограничение', medium.limitations]
+        ['Ограничение', medium.limitations]
       ].map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
       <p class="rk4-case-muted">Источники</p><ul>${refs.map(ref => `<li>${escape(ref.title)}</li>`).join('')}</ul></div>
     </details>`;
@@ -77,7 +90,7 @@
             <header class="rk4-case-row"><h4 id="${id}-title">${escape(medium.name)}</h4>
               <button type="button" class="btn secondary" popovertarget="${id}" popovertargetaction="hide">Закрыть</button></header>
             <p>${escape(medium.purpose)}</p>
-            ${diagram(medium)}
+            ${diagram(medium, true)}
             <p>${escape(medium.limitations)}</p>
           </section>`;
       }).join('')}
@@ -113,6 +126,7 @@
     const types = [...new Set(data.media.flatMap(medium => medium.types))].sort((a, b) => a.localeCompare(b, 'ru'));
     return `<section class="rk4-case-panel rk4-media" data-media-atlas><h2>Питательные среды</h2>
       <p class="rk4-case-muted">Учебный справочник. Материалы на проверке.</p>
+      ${comparison(data)}
       <div class="rk4-media-controls">
         <label>Название или сокращение<input type="search" data-media-search></label>
         <label>Тип и назначение<select data-media-type><option value="">Все</option>
@@ -127,6 +141,16 @@
     const search = root.querySelector('[data-media-search]');
     const type = root.querySelector('[data-media-type]');
     const cards = [...root.querySelectorAll('[data-medium-id]')];
+    root.querySelectorAll('[data-pair]').forEach(select => {
+      if (!select.matches?.('[data-pair]')) return;
+      const update = () => {
+        const medium = data.media[select.selectedIndex];
+        select.parentElement.nextElementSibling.innerHTML = diagram(medium) +
+          `<p>${escape(medium.purpose)}</p><p><strong>Ограничение</strong> · ${escape(medium.limitations)}</p>`;
+      };
+      select.addEventListener('change', update);
+      update();
+    });
     const filter = () => {
       const query = normalize(search.value);
       cards.forEach((element, index) => {

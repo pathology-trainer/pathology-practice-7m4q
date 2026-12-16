@@ -169,7 +169,7 @@
       <h2 class="section-title">Выбери режим</h2>
       <section class="mint-mode-list">
         ${modes.map(([action, glyph, title, description])=>`<button type="button" class="mint-mode" data-action="${action}">
-          <span class="mint-art">${icon(glyph)}</span><span><strong>${title}</strong><small>${description}</small></span>${icon('chevron-right')}
+          <span class="mint-art mint-picture"><img alt="" src="assets/mint/${({play:'microscope',exam:'study',review:'stats',bank:'pages'})[glyph]}.svg"></span><span><strong>${title}</strong><small>${description}</small></span>${icon('chevron-right')}
         </button>`).join('')}
       </section>`;
   }

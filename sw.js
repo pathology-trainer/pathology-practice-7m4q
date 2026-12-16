@@ -1,4 +1,4 @@
-const CACHE_NAME = "pathology-trainer-catalog-v24-medzachet-1";
+const CACHE_NAME = "pathology-trainer-catalog-v28-medzachet-1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,14 @@ const APP_SHELL = [
   "./js/mint-theme.js",
   "./js/mint-progress.js",
   "./assets/mint/icons.svg",
+  "./assets/mint/microscope.svg",
+  "./assets/mint/microbe.svg",
+  "./assets/mint/rack.svg",
+  "./assets/mint/study.svg",
+  "./assets/mint/pages.svg",
+  "./assets/mint/vial.svg",
+  "./assets/mint/capsules.svg",
+  "./assets/mint/stats.svg",
   "./assets/mint/cell-pattern.svg",
   "./css/app.css",
   "./css/design-system.css",

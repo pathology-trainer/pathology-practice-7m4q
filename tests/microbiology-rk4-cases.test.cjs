@@ -126,3 +126,20 @@ test('comparison shows shared and differing findings, and atlas links all cases'
   const atlas = ui.render('atlas');
   for (const item of data.cases) assert.ok(atlas.includes('href="#micro-rk4/cases/lab/' + item.number + '"'));
 });
+
+test('scheduled recall is hidden until due and does not reveal a saved answer', () => {
+  const item = data.cases[5];
+  const key = 'medzachet.microbiology.s05.rk04.cases.v1.' + item.case_id;
+  const saved = { lastQuizChoice: item.quiz.correct_index, intervalDays: 1 };
+  const future = harness([[key, JSON.stringify({ ...saved, nextReview: Date.now() + 86400000 })]]);
+  assert.match(future.render('repeat'), /Нет задач на повторение/);
+  const due = harness([[key, JSON.stringify({ ...saved, nextReview: Date.now() - 100 })]]);
+  const html = due.render('repeat', '6');
+  assert.match(html, /data-case-quiz/);
+  assert.doesNotMatch(html, / checked|recall-options" open/);
+  assert.equal(due.activity.at(-1).href, '#micro-rk4/cases/repeat/6');
+  for (const [index, option] of item.quiz.options.entries()) {
+    const label = html.split('name="case-quiz-option" value="' + index + '"')[1].split('</label>')[0];
+    assert.ok(label.includes(option));
+  }
+});

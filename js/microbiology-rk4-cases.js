@@ -43,10 +43,14 @@
     return progress.visited || progress.exam ? 'started' : 'new';
   }
 
+  function needsReview(state, fields) {
+    return studyStatus(state, fields) === 'weak' || state.nextReview <= Date.now();
+  }
+
   function record(item, mode, data, other) {
     const fields = Object.keys(data.rubric);
     write(item, { visited: true });
-    const resumeMode = mode === 'repeat' && studyStatus(read(item), fields) !== 'weak' ? 'lab' : mode;
+    const resumeMode = mode === 'repeat' && !needsReview(read(item), fields) ? 'lab' : mode;
     learningActivity.record({
       disciplineId: 'microbiology', sectionId: 's05-rk04-cases', materialId: item.case_id,
       discipline: 'Микробиология', section: `Ситуационные задачи РК-4 · № ${item.number}`,
@@ -132,19 +136,32 @@
     return `<section class="rk4-case-visual" aria-label="Учебная визуализация">
       <div class="rk4-case-visual-head"><h3>${visualTitles[kind]}</h3><span class="tag">Учебная схема</span></div>
       <div class="rk4-case-visual-body"><p class="rk4-case-result">${escape(result)}</p>${diagram}</div>
+      ${['yeast','spiral','rif','negative'].includes(kind)
+        ? `<details class="scope-note"><summary>Разобрать признак</summary><p>${escape(item.visual.key_clue)}</p></details>` : ''}
     </section>`;
+  }
+
+  function shuffledOptions(options) {
+    const entries = Array.from(options.entries());
+    for (let i = entries.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [entries[i], entries[j]] = [entries[j], entries[i]];
+    }
+    return entries;
   }
 
   function quiz(item, retry = false) {
     const progress = read(item);
-    const selected = retry ? undefined : progress.lastQuizChoice;
+    const selected = retry || progress.nextReview <= Date.now() ? undefined : progress.lastQuizChoice;
     return `<section class="rk4-case-panel rk4-case-quiz" data-case-quiz>
       <h3>Интерпретация</h3><p>${escape(item.quiz.question)}</p>
+      <details class="recall-options" ${selected !== undefined || (!retry && !progress.nextReview) ? 'open' : ''}>
+      <summary>Варианты ответа</summary>
       <fieldset><legend class="mint-sr">Варианты ответа</legend>
-        ${item.quiz.options.map((option, index) => `<label class="rk4-case-option">
+        ${shuffledOptions(item.quiz.options).map(([index, option]) => `<label class="rk4-case-option">
           <input type="radio" name="case-quiz-option" value="${index}" ${selected === index ? 'checked' : ''}>
           <span>${escape(option)}</span></label>`).join('')}
-      </fieldset>
+      </fieldset></details>
       <button class="btn" type="button" data-quiz-check>Проверить заключение</button>
       <p role="status" data-quiz-feedback>${selected === undefined ? '' : quizFeedback(item, selected)}</p>
       <details><summary>Ключевой признак</summary><p>${escape(item.visual.key_clue)}</p></details>
@@ -163,22 +180,21 @@
         <h3>${escape(group.name)}</h3>
         ${data.cases.filter(entry => entry.group === group.id).map(entry => `<a href="${href('lab', entry)}"
           ${entry === item ? 'aria-current="page"' : ''}><b>${entry.number}</b><span>${escape(entry.label)}
-          <small>${escape(entry.visual.method)}</small></span></a>`).join('')}
+          <small>${escape(entry.visual.method)}</small>
+          <small class="bank-review" ${needsReview(read(entry), Object.keys(data.rubric)) ? '' : 'hidden'}>Повторить</small></span></a>`).join('')}
       </section>`).join('')}</nav>
     </details>`;
   }
 
   function lab(item, data) {
     const [other] = item.compare_with.map(id => data.cases.find(entry => entry.case_id === id));
-    return `<section class="rk4-case-panel">
-      <div class="rk4-case-row"><h2>№ ${item.number}. ${escape(item.name)}</h2></div>
-      ${raw(item)}
-    </section>
-    <div class="rk4-case-layout">
+    return `<div class="rk4-case-layout">
       ${bank(item, data)}
       <div class="rk4-case-panel rk4-case-workbench">
-        <div class="rk4-case-row"><h3>Исследование</h3>
+        <div class="rk4-case-row"><h2>№ ${item.number}. ${escape(item.name)}</h2>
           <a class="btn secondary" href="${href('exam', item)}">К экзамену</a></div>
+        ${raw(item)}
+        <h3>Исследование</h3>
         <dl class="rk4-case-meta"><div><dt>Материал</dt><dd>${escape(item.visual.sample)}</dd></div>
           <div><dt>Метод</dt><dd>${escape(item.visual.method)}</dd></div></dl>
         ${visual(item)}
@@ -210,6 +226,7 @@
             ${target === other ? 'aria-current="page"' : ''}>С № ${target.number}</a>`;
         }).join('')}
       </div>
+      <label class="diff-filter"><input type="checkbox"> Только различия</label>
       <dl class="rk4-case-diff">${rows.map(([label, left, right]) => {
         const same = normalize(left) === normalize(right);
         return `<div class="rk4-case-diff-row ${same ? 'is-same' : ''}">
@@ -266,10 +283,10 @@ ${escape(draft.text?.[key])}</textarea>
 
   function render(main, route, trail, data, focus) {
     const [segment, number, pair] = route;
-    const mode = Object.hasOwn(modes, segment) ? segment : 'lab';
+    const mode = segment === 'media' ? 'atlas' : Object.hasOwn(modes, segment) ? segment : 'lab';
     const fields = Object.keys(data.rubric);
     const completed = data.cases.filter(entry => studyStatus(read(entry), fields) === 'recalled').length;
-    const queue = data.cases.filter(entry => studyStatus(read(entry), fields) === 'weak');
+    const queue = data.cases.filter(entry => needsReview(read(entry), fields));
     const bankEntries = mode === 'repeat' ? queue : data.cases;
     const item = bankEntries.find(entry => String(entry.number) === number) || bankEntries[0];
     const progress = item ? read(item) : {};
@@ -277,11 +294,12 @@ ${escape(draft.text?.[key])}</textarea>
     let comparison;
     let content;
     if (mode === 'atlas') {
-      content = atlas(data) + (data.media ? window.cultureMedia.atlas(data.media) :
+      content = (segment === 'media' && data.media
+        ? '<a href="#micro-rk4/cases/atlas">← К диагностическим связям</a>' : atlas(data)) + (data.media ? window.cultureMedia.atlas(data.media) :
         (data.media === null ? '<p role="status">Справочник сред временно недоступен.</p>' : ''));
     } else if (!item) {
       content = `<section class="rk4-case-panel"><h2>Нет задач на повторение</h2>
-        <p>Здесь появятся ошибки самопроверки и критерии, которые удалось воспроизвести лишь частично.</p>
+        <p>Здесь появятся плановые повторения, ошибки самопроверки и критерии, которые удалось воспроизвести лишь частично.</p>
         <a class="btn secondary" href="${href('lab', data.cases[0])}">К лаборатории</a></section>`;
     } else if (mode === 'lab') {
       content = lab(item, data);
@@ -295,7 +313,7 @@ ${escape(draft.text?.[key])}</textarea>
       keys = fields.filter(key => ['no', 'partial'].includes(progress.ratings?.[key]));
       content = `<div class="rk4-case-repeat">
         ${keys.length ? written(item, data, mode, keys) : `<section class="rk4-case-panel"><h2>Задача № ${item.number}</h2>${raw(item)}</section>`}
-        ${progress.quizNeedsReview ? quiz(item, true) : ''}
+        ${progress.quizNeedsReview || progress.nextReview <= Date.now() ? quiz(item, true) : ''}
         <div class="rk4-case-links"><a class="btn secondary" href="${href('repeat')}">Обновить очередь повторения</a></div>
       </div>`;
     }
@@ -310,7 +328,7 @@ ${escape(draft.text?.[key])}</textarea>
     </nav>` : '';
 
     main.innerHTML = trail + `<div class="rk4-cases">
-      <header class="intro rk4-case-heading"><div><p>Ситуационные задачи</p>
+      <header class="intro rk4-case-heading"><div class="lab-identity"><img src="assets/mint/rack.svg" width="80" height="72" alt=""><p>Ситуационные задачи</p>
         <h1>Диагностическая лаборатория</h1></div>
         <label>Воспроизведены все критерии <b data-case-count>${completed} / ${data.cases.length}</b>
           <progress class="micro-rk-progress" data-case-progress value="${completed}" max="${data.cases.length}"></progress></label>
@@ -318,13 +336,19 @@ ${escape(draft.text?.[key])}</textarea>
       <nav class="rk4-case-modes" aria-label="Режимы ситуационных задач">${Object.entries(modes).map(([key, label]) =>
         `<a href="${href(key, ['atlas', 'repeat'].includes(key) ? null : item)}"
           ${key === mode ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
-      ${numberNav}
+      ${numberNav ? `<div class="case-tools"><details class="case-picker"><summary>Номера задач</summary>${numberNav}</details>` : ''}
+      ${segment === 'atlas' && data.media ? '<a class="btn secondary media-jump" href="#micro-rk4/cases/media">Питательные среды и упражнения →</a>' : ''}
       ${item && mode !== 'atlas' ? `<p class="rk4-case-muted" data-case-state>Задача № ${item.number} ·
-        ${statusLabels[studyStatus(progress, fields)]}</p>` : ''}
+        ${statusLabels[studyStatus(progress, fields)]}</p></div>` : ''}
       ${content}${pager}
       ${mode === 'repeat' && data.media ? window.cultureMedia.exercises(data.media, true) : ''}
     </div>`;
     const root = main.querySelector('.rk4-cases');
+    const activeTab = root.querySelector('.rk4-case-modes [aria-current]');
+    if (activeTab?.parentElement) {
+      const bar = activeTab.parentElement;
+      bar.scrollLeft = activeTab.offsetLeft - (bar.clientWidth - activeTab.offsetWidth) / 2;
+    }
     if (data.media && ['atlas', 'repeat'].includes(mode)) window.cultureMedia.bind(root, data.media);
     if (focus) {
       const target = root.querySelector(focus);
@@ -352,13 +376,23 @@ ${escape(draft.text?.[key])}</textarea>
         const choice = root.querySelector('[name="case-quiz-option"]:checked');
         const feedback = root.querySelector('[data-quiz-feedback]');
         if (!choice) {
+          const options = button.closest?.('[data-case-quiz]')?.querySelector('.recall-options');
+          if (options) options.open = true;
           feedback.textContent = 'Выберите вариант ответа.';
           return;
         }
         const selected = Number(choice.value);
         const correct = selected === item.quiz.correct_index;
-        write(item, { lastQuizChoice: selected, quizNeedsReview: !correct });
-        feedback.innerHTML = quizFeedback(item, selected);
+        const previous = read(item);
+        const due = !previous.nextReview || previous.nextReview <= Date.now();
+        const days = correct ? (due ? Math.min(30, (previous.intervalDays || 0) * 2 || 1) : previous.intervalDays) : 0;
+        write(item, {
+          lastQuizChoice: selected, quizNeedsReview: !correct,
+          intervalDays: days, nextReview: correct ? (due ? Date.now() + days * 86400000 : previous.nextReview) : undefined
+        });
+        feedback.innerHTML = quizFeedback(item, selected) + (correct
+          ? ' Повторение ' + new Date(read(item).nextReview || Date.now() + days * 86400000).toLocaleDateString('ru-RU') + '.'
+          : ' Вернитесь к заданию в разделе «Повторение».');
         refreshStatus();
       } else if (button.hasAttribute('data-case-reveal')) {
         const draft = read(item)[mode] || {};
@@ -393,6 +427,8 @@ ${escape(draft.text?.[key])}</textarea>
 
     function refreshStatus() {
       const count = data.cases.filter(entry => studyStatus(read(entry), fields) === 'recalled').length;
+      const marker = root.querySelector('.rk4-case-bank [aria-current] .bank-review');
+      if (marker) marker.hidden = !needsReview(read(item), fields);
       root.querySelector('[data-case-progress]').value = count;
       root.querySelector('[data-case-count]').textContent = `${count} / ${data.cases.length}`;
       root.querySelector('[data-case-state]').textContent = `Задача № ${item.number} · ${statusLabels[studyStatus(read(item), fields)]}`;
@@ -400,5 +436,14 @@ ${escape(draft.text?.[key])}</textarea>
     }
   }
 
+  render.summary = data => {
+    const fields = Object.keys(data.rubric);
+    const states = data.cases.map(read);
+    return {
+      total: states.length,
+      completed: states.filter(entry => studyStatus(entry, fields) === 'recalled').length,
+      review: states.filter(entry => needsReview(entry, fields)).length
+    };
+  };
   window.renderMicrobiologyRk4Cases = render;
 })();

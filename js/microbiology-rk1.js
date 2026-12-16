@@ -96,6 +96,8 @@
   }
 
   function createColloquium({ questions, view, title, subtitle, storagePrefix, legacyReviewedKey, sourceGroups, studyCards = false }) {
+    const illustration = view.endsWith('/treatment') ? 'capsules' : view.endsWith('/prevention') ? 'vial' : 'pages';
+    const cover = '<img alt="" src="assets/mint/' + illustration + '.svg">';
     const key = storagePrefix + '.status.v1';
     function read(key) {
       try { return JSON.parse(localStorage.getItem(key)); }
@@ -147,12 +149,15 @@
         const studied = [...progress.values()].filter(status => status === 'studied').length;
         const percent = questions.length ? Math.round(studied * 100 / questions.length) : 0;
         const visible = questions.filter(question => filters[filter][1](progress.get(question.id)));
-        main.innerHTML = breadcrumb + '<header class="intro"><h1>' + escape(title) +
+        main.innerHTML = breadcrumb + '<header class="intro mint-section-head">' + cover + '<h1>' + escape(title) +
           '</h1><p>' + escape(subtitle) + ' · ' + questions.length + (studyCards ? ' карточек' : ' вопросов') + '</p></header>' +
           '<div class="micro-rk-count"><span>Изучено: ' + studied + ' из ' + questions.length +
           '</span><strong>' + percent + '%</strong><progress class="micro-rk-progress" aria-label="Завершение коллоквиума" max="100" value="' + percent + '"></progress></div>' +
           '<nav class="micro-rk-nav micro-rk-filters" aria-label="' + (studyCards ? 'Фильтры карточек' : 'Фильтры вопросов') + '">' +
-          Object.entries(filters).map(([id, [label]]) => link(id === 'all' ? '' : id, label, 'btn secondary', id === filter)).join('') +
+          Object.entries(filters).map(([id, [label, matches]]) => {
+            const count = [...progress.values()].filter(matches).length;
+            return link(id === 'all' ? '' : id, label + ' <span class="filter-count">' + count + '</span>', 'btn secondary', id === filter);
+          }).join('') +
           (studyCards ? link('tables', 'Сводная таблица', 'btn secondary') : '') +
           '</nav><section class="list micro-rk-list" aria-label="' + (studyCards ? 'Карточки препаратов' : 'Вопросы коллоквиума') + '">' + (visible.length
             ? visible.map(question => link(question.number, '<span>' + question.number + '</span><span class="details">' +
@@ -187,7 +192,7 @@
           '<details class="card micro-rk-details"><summary>' + inline(check.question) + '</summary>' + prose(check.answer) + '</details>').join('') + '</section>' +
           '<details class="card micro-rk-details"><summary>Типичные ошибки</summary><ul>' + q.typical_errors.map(error => '<li>' + inline(error) + '</li>').join('') + '</ul></details>';
       main.innerHTML = '<article class="mint-reading micro-rk">' + breadcrumb +
-        '<header class="intro"><p>' + (studyCards ? 'Карточка ' : 'Вопрос ') + q.number + ' из ' + questions.length + '</p><h1>' + escape(q.official_question) + '</h1></header>' +
+        '<header class="intro' + (studyCards ? ' mint-section-head' : '') + '">' + (studyCards ? cover : '') + '<p>' + (studyCards ? 'Карточка ' : 'Вопрос ') + q.number + ' из ' + questions.length + '</p><h1>' + escape(q.official_question) + '</h1></header>' +
         '<nav class="micro-rk-nav" aria-label="Режим изучения">' + Object.entries(modes).map(([id, label]) =>
           link(q.number + '/' + id, label, 'btn secondary', id === mode)).join('') + '</nav>' +
         '<div class="article-section micro-rk-answer">' + answer + '</div>' + extras +
@@ -200,6 +205,26 @@
           (q.number < questions.length ? link((q.number + 1) + '/' + mode, 'Следующий' + icon('arrow-right'), 'btn micro-rk-next') : '') +
         '</nav></article>';
 
+      const article = main.querySelector('.micro-rk-answer');
+      const headings = Array.from(article?.querySelectorAll?.('h2,h3') || []);
+      if (headings.length > 1) {
+        const toc = document.createElement('details');
+        toc.className = 'reading-contents';
+        toc.innerHTML = '<summary>Разделы ответа</summary>';
+        for (const heading of headings) {
+          const jump = document.createElement('button');
+          jump.type = 'button';
+          jump.textContent = heading.textContent;
+          jump.addEventListener('click', () => {
+            toc.open = false;
+            heading.tabIndex = -1;
+            heading.focus({preventScroll:true});
+            heading.scrollIntoView();
+          });
+          toc.append(jump);
+        }
+        article.before(toc);
+      }
       const study = main.querySelector('#micro-rk-reviewed');
       const repeat = main.querySelector('#micro-rk-repeat');
       const status = main.querySelector('#micro-rk-status');
@@ -216,6 +241,14 @@
       study.addEventListener('click', () => toggle('studied'));
       repeat.addEventListener('click', () => toggle('review'));
     }
+    render.summary = () => {
+      const states = [...load().values()];
+      return {
+        total: states.length,
+        completed: states.filter(status => status === 'studied').length,
+        review: states.filter(status => status === 'review').length
+      };
+    };
     return render;
   }
   window.createMicrobiologyColloquium = createColloquium;

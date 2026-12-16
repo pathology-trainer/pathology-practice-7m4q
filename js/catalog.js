@@ -1,6 +1,10 @@
     const PHOTO = 'assets/c-diphtheriae-micrograph.jpg';
     const PHOTO_SOURCE = 'https://commons.wikimedia.org/wiki/File:Corynebacterium_diphtheriae_Gram_stain.jpg';
     const searchItems = [
+      { label:'Диагностическая лаборатория', detail:'Микробиология · РК 4', view:'micro-rk4', mode:'cases/lab/1' },
+      { label:'Атлас диагностических связей', detail:'Микробиология · РК 4', view:'micro-rk4', mode:'cases/atlas' },
+      { label:'Питательные среды', detail:'Справочник и упражнения', view:'micro-rk4', mode:'cases/media' },
+      { label:'Повторение задач', detail:'Микробиология · работа над ошибками', view:'micro-rk4', mode:'cases/repeat' },
       {label:'Патология', detail:'Контрольные работы · РК 1, РК 2 и РК 3 доступны', view:'pathology'},
       {label:'РК 1', detail:'Патология · 251 вопрос', view:'pathology', rk:1},
       {label:'РК 2', detail:'Патология · 188 вопросов', view:'pathology', rk:2},
@@ -46,7 +50,7 @@
     function subjectCards() {
       return `<div class="subjectgrid">${subjects.map(([view, icon, title, detail, meta]) => `
         <a class="subject" href="#${view}" data-view="${view}">
-          <span class="art">${mintIcon(icon)}</span>
+          <span class="art"><img src="assets/mint/${icon}.svg" alt="" width="160" height="144"></span>
           <div><h3>${title}</h3><p>${detail}</p><p class="meta">${meta}</p></div>
           ${mintIcon('chevron-right')}
         </a>`).join('')}</div>`;
@@ -57,7 +61,7 @@
       const indicator = accuracy === null
         ? `<span class="mint-ring empty" aria-hidden="true">${mintIcon('progress')}</span>`
         : `<span class="mint-ring"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"></circle><circle cx="28" cy="28" r="25" pathLength="100" stroke-dasharray="${accuracy} 100"></circle></svg>${accuracy}%</span>`;
-      return `<section class="overview">${indicator}<div><h2>Мой прогресс</h2><p>${accuracy === null ? 'Появится после первых ответов' : 'Точность ответов по патологии'}</p></div></section>`;
+      return `<section class="overview">${indicator}<div><h2>Точность по патологии</h2><p>${accuracy === null ? 'Появится после первых ответов' : 'По всем ответам в трёх РК'}</p></div></section>`;
     }
 
     function resumeCard() {
@@ -80,17 +84,23 @@
 
     function home() {
       main.innerHTML = `
-        <header class="intro"><h1>Моя подготовка</h1><p>Тесты и материалы по дисциплинам</p></header>
+        <header class="intro"><h1>Моя подготовка</h1></header>
         ${resumeCard()}
         <div class="rowhead"><h2>Дисциплины</h2><a class="textbtn" href="#catalog" data-view="catalog">Все курсы${mintIcon('arrow-right')}</a></div>
         ${subjectCards()}
         <div class="rowhead"><h2>Быстрый доступ</h2></div>
+        <div class="practice-split"><section><h3>Патология</h3>
         <div class="quickgrid">
           <a class="quick" href="#pathology/training" data-view="pathology" data-mode="training">${mintIcon('play')}Тренировка</a>
           <a class="quick" href="#pathology/exam" data-view="pathology" data-mode="exam">${mintIcon('exam')}Экзамен</a>
           <a class="quick" href="#pathology/mistakes" data-view="pathology" data-mode="mistakes">${mintIcon('repeat')}Работа над ошибками</a>
+        </div></section>
+        <section><h3>Микробиология · РК 4</h3><div class="quickgrid">
+          <a class="quick" href="#micro-rk4/cases/lab/1">${mintIcon('clinical')}Диагностическая лаборатория</a>
+          <a class="quick" href="#micro-rk4/cases/media">${mintIcon('book')}Питательные среды</a>
+          <a class="quick" href="#micro-rk4/cases/repeat">${mintIcon('repeat')}Повторение задач</a>
           <a class="quick" href="#microbiology/materials" data-view="microbiology" data-mode="materials">${mintIcon('book')}Учебные материалы</a>
-        </div>`;
+        </div></section></div>`;
       rail.replaceChildren();
     }
 
@@ -101,26 +111,80 @@
       rail.replaceChildren();
     }
 
+    async function microProgress(container) {
+      if (!container) return;
+      const sections = [
+        ['РК 1 · Теория', 'micro-rk1', null],
+        ['РК 4 · Теория', 'micro-rk4/theory', 'microbiology-rk4'],
+        ['Вакцины', 'micro-rk4/prevention', 'microbiology-rk4-drugs', 'prevention'],
+        ['Лечение', 'micro-rk4/treatment', 'microbiology-rk4-drugs', 'treatment'],
+        ['Задачи', 'micro-rk4/cases', 'microbiology-rk4-cases']
+      ];
+      const rows = await Promise.all(sections.map(async ([title, route, dataset, section]) => {
+        const link = `<a class="textbtn" href="#${route}">${title}${mintIcon('arrow-right')}</a>`;
+        try {
+          let summary;
+          if (!dataset) summary = window.renderMicrobiologyRk1.summary();
+          else {
+            rk4Data[dataset] ??= fetch('data/' + dataset + '.json').then(response => {
+              if (!response.ok) throw new Error('Missing progress data');
+              return response.json();
+            }).catch(error => { delete rk4Data[dataset]; throw error; });
+            const data = await rk4Data[dataset];
+            summary = data.cases ? window.renderMicrobiologyRk4Cases.summary(data) :
+              window.createMicrobiologyColloquium({
+                view:route, questions:section ? data.sections[section].cards : data.questions,
+                storagePrefix:'medzachet.microbiology.s05.rk04' + (section ? '.' + section : '')
+              }).summary();
+          }
+            const cases = route.endsWith('/cases');
+            const reviewRoute = route + (cases ? '/repeat' : '/review');
+            const picture = cases ? 'rack' : section === 'prevention' ? 'vial' : section === 'treatment' ? 'capsules' : 'pages';
+            return `<div class="study-row">
+              <img src="assets/mint/${picture}.svg" alt="" width="48" height="44">
+              <div class="study-detail">${link}
+                <span>${cases ? 'Все критерии' : 'Изучено'} · ${summary.completed} из ${summary.total}</span>
+                <progress class="micro-rk-progress" aria-label="${title}" value="${summary.completed}" max="${summary.total}"></progress>
+              </div>
+              ${summary.review ? `<a class="btn secondary due-link" href="#${reviewRoute}" aria-label="${title} · Повторить ${summary.review}">${mintIcon('repeat')}Повторить · ${summary.review}</a>`
+                : `<span class="review-empty">${summary.completed === summary.total ? 'Пройдено' : 'На повторение · 0'}</span>`}
+            </div>`;
+        } catch { return `<div>${link}<span>Данные недоступны</span></div>`; }
+      }));
+      container.innerHTML = rows.join('');
+    }
+
     function progressView() {
       const {records} = progressSummary();
       main.innerHTML = `
-        <header class="intro"><h1>Прогресс</h1><p>Данные попыток, сохранённые в этом браузере</p></header>
-        ${overview()}
-        <div class="rowhead"><h2>Патология</h2></div>
+        <header class="intro mint-section-head"><img src="assets/mint/stats.svg" alt=""><h1>Прогресс</h1><p>Результаты сохранены в этом браузере</p></header>
+          <nav class="progress-jumps" aria-label="К разделу прогресса">
+            <button class="btn secondary" data-anchor="path-progress">${mintIcon('microscope')}Патология</button>
+            <button class="btn secondary" data-anchor="micro-progress">${mintIcon('microbe')}Микробиология</button>
+          </nav>
+          <div class="rowhead progress-heading" id="path-progress"><h2>Патология</h2></div>
+          ${overview()}
         <div class="mint-progress-list">${records.map(row => `<section class="card">
-          <h3>РК ${row.number}</h3>
+          <div class="progress-title"><h3>РК ${row.number}</h3>
+              ${row.attempts ? `<strong>${Math.round(row.correct * 100 / row.attempts)}%</strong>` : ''}</div>
+            ${row.attempts ? `<progress class="micro-rk-progress" aria-label="Верные ответы РК ${row.number}" value="${Number(row.correct)}" max="${Number(row.attempts)}"></progress>` : ''}
           ${row.attempts ? `<p><strong class="mint-stat">${row.correct} из ${row.attempts}</strong> ответов верны · завершено попыток: ${row.sessions}</p>` : '<p>Ответов пока нет</p>'}
           ${row.results.length ? `<ul class="mint-history">${row.results.map(result =>
             `<li>${mintIcon('history')}<span>${result.mode} · ${result.total} заданий</span><strong class="mint-stat">${result.correct} / ${result.total}</strong></li>`
           ).join('')}</ul>` : ''}
-          <a class="textbtn" href="rk${row.number}.html">К тренажёру${mintIcon('arrow-right')}</a>
-        </section>`).join('')}</div>`;
+          <div class="progress-links"><a class="textbtn" href="rk${row.number}.html">К тренажёру${mintIcon('arrow-right')}</a>
+            ${row.attempts ? `<a class="textbtn" href="rk${row.number}.html?mode=mistakes">${mintIcon('repeat')}Работа над ошибками</a>` : ''}</div>
+        </section>`).join('')}</div>
+        <div class="rowhead progress-heading" id="micro-progress"><h2>Микробиология</h2></div>
+        <section class="study-progress" aria-live="polite">Загрузка прогресса…</section>
+        <a class="textbtn" href="#micro-rk4/cases/repeat">Повторить задачи${mintIcon('arrow-right')}</a>`;
+      microProgress(main.querySelector?.('.study-progress'));
       rail.replaceChildren();
     }
 
     function modeView(mode) {
       const name = { training: 'Тренировка', exam: 'Экзамен', mistakes: 'Работа над ошибками' }[mode];
-      main.innerHTML = `<header class="intro"><h1>${name}</h1><p>Выберите рубежный контроль по патологии</p></header>
+      main.innerHTML = `<header class="intro mint-section-head"><img src="assets/mint/study.svg" alt=""><h1>${name}</h1><p>Выберите рубежный контроль по патологии</p></header>
         <div class="list">${[1, 2, 3].map(number => `<a class="listrow" href="rk${number}.html?mode=${mode}">${mintIcon('document')}<span class="details">РК ${number}</span>${mintIcon('chevron-right')}</a>`).join('')}</div>`;
       rail.replaceChildren();
     }
@@ -128,10 +192,10 @@
     function pathology() {
       const banks = [251, 188, 157];
       main.innerHTML = `${crumb('Патология')}
-        <header class="intro"><h1>Патология</h1><p>Рубежные контроли и работа над ошибками</p></header>
+        <header class="intro mint-section-head"><img src="assets/mint/microscope.svg" alt=""><h1>Патология</h1><p>Рубежные контроли и работа над ошибками</p></header>
         <section class="list" aria-label="Рубежные контроли">
           ${banks.map((count, index) => `<a class="listrow" href="rk${index + 1}.html">
-            <span class="mint-art">${mintIcon('document')}</span>
+            <span class="mint-art control-number">${String(index+1).padStart(2,'0')}</span>
             <div class="details"><h2>РК ${index + 1}</h2><p>Заданий в банке: ${count}</p></div>
             ${mintIcon('chevron-right')}
           </a>`).join('')}
@@ -160,7 +224,10 @@
 
     function microRow({ icon, title, description, view, mode }) {
       return `<a class="listrow" href="#${view}${mode ? '/' + mode : ''}" data-view="${view}"${mode ? ' data-mode="' + mode + '"' : ''}>
-        <span class="mint-art">${mintIcon(icon)}</span>
+        <span class="mint-art mint-picture"><img alt="" src="assets/mint/${({
+          clinical:'rack', cases:'rack', theory:'pages', materials:'pages', comparisons:'stats',
+          prevention:'vial', treatment:'capsules'
+        })[mode] || (icon === 'book' ? 'pages' : 'study')}.svg"></span>
         <div class="details"><h2>${title}</h2><p>${description}</p></div>${mintIcon('chevron-right')}
       </a>`;
     }
@@ -194,7 +261,7 @@
           microRow({ icon: 'book', title: 'Учебные материалы', description: 'Статьи по микробиологии',
             view: 'microbiology', mode: 'materials' });
       }
-      main.innerHTML = `${trail}<header class="intro"><h1>${title}</h1></header><section class="list micro-rk-list" aria-label="${title}">${content}</section>`;
+      main.innerHTML = `${trail}<header class="intro mint-section-head"><img src="assets/mint/microbe.svg" alt=""><h1>${title}</h1></header><section class="list micro-rk-list" aria-label="${title}">${content}</section>`;
       rail.replaceChildren();
     }
 
@@ -214,7 +281,7 @@
       );
       const sectionTrail = trail.replace('</nav>', '<span aria-hidden="true">/</span><a href="#micro-rk4" data-view="micro-rk4">РК-4</a></nav>');
       if (!Object.hasOwn(rk4Sections, section)) {
-        main.innerHTML = trail + '<header class="intro"><h1>РК-4</h1><p>Микробиология · V семестр</p></header>' +
+        main.innerHTML = trail + '<header class="intro mint-section-head"><img src="assets/mint/study.svg" alt=""><h1>РК-4</h1><p>Микробиология · V семестр</p></header>' +
           '<section class="list micro-rk-list" aria-label="Разделы РК-4">' +
           Object.entries(rk4Sections).map(([mode, item]) => microRow({
             ...item, view: 'micro-rk4', mode,
@@ -255,6 +322,14 @@
           if (location.hash !== requestedHash) return;
           const casesTrail = microCrumb(['microbiology', 'V семестр', 'theory/s05'], ['micro-rk4', 'РК-4']);
           window.renderMicrobiologyRk4Cases(main, route, casesTrail, { ...data, media });
+          if (route[0] === 'media' && route[1]) {
+            const row = Array.from(main.querySelectorAll('[data-medium-id]')).find(el => el.dataset.mediumId === route[1]);
+            if (row) {
+              row.querySelector('details').open = true;
+              row.querySelector('summary').focus({preventScroll:true});
+              row.scrollIntoView({block:'center'});
+            }
+          }
           return;
         }
         if (section === 'comparisons') {
@@ -458,6 +533,26 @@
     const normalize = value => value.toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/рк[- ]?(\d)/g, 'рк $1').trim();
     const escapeSearchText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const searchStatus = document.getElementById('mint-search-status');
+    // Index names from the same resource as the atlas, only when search is used.
+    let indexingMedia = false;
+    async function indexMedia() {
+      if (indexingMedia) return;
+      indexingMedia = true;
+      try {
+        const response = await fetch('data/microbiology-culture-media.v1.json');
+        if (!response.ok) return;
+        const data = await response.json();
+        for (const medium of data.media) {
+          searchItems.push({label:medium.name, detail:'Питательные среды · РК 4',
+            terms:[medium.name, medium.abbreviation, ...medium.aliases].join(' '),
+            view:'micro-rk4', mode:'cases/media/' + medium.id});
+        }
+        if (siteSearch.value && !searchResults.hidden) updateSearch();
+      } catch { indexingMedia = false; }
+    }
+    siteSearch.addEventListener('focus', indexMedia);
+    siteSearch.addEventListener('input', indexMedia);
+
     function updateSearch() {
       const query = normalize(siteSearch.value);
       searchResults.hidden = !query;

@@ -305,3 +305,88 @@
   .rk4-case-meta, .rk4-case-diff dd { grid-template-columns: minmax(0, 1fr); }
   .rk4-cases .btn { min-height: var(--height-control-mobile); }
 }
+
+/* Lab notebook */
+.rk4-cases { grid-template-columns:minmax(0,1fr); gap:var(--space-3); }
+.rk4-cases > * { min-width:0; }
+.rk4-cases .rk4-case-heading p { display:none; }
+.rk4-case-modes { flex-wrap:nowrap; overflow-x:auto; border-bottom:1px solid var(--border); gap:0; }
+.rk4-case-modes a, .rk4-case-modes a[aria-current] { flex:none; border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding-inline:var(--space-3); }
+.rk4-case-modes a[aria-current] { border-color:var(--brand); }
+.rk4-case-modes a:hover { background:var(--soft); }
+.rk4-case-modes a:focus-visible { outline-offset:-3px; }
+.rk4-cases .case-picker { color:var(--brand); }
+.case-picker summary { width:fit-content; }
+.rk4-case-workbench .rk4-case-original { background:none; border:0; border-inline-start:3px solid var(--brand); border-radius:0; padding-block:0; }
+.rk4-case-workbench .rk4-case-original h3,.rk4-case-meta dt,.rk4-case-answer dt { color:var(--brand); font-size:var(--font-size-md); }
+.rk4-case-meta > div { background:none; padding:0; }
+.rk4-case-workbench .rk4-case-visual { background:var(--soft); border:none; padding:var(--space-4); }
+.rk4-case-visual-body .rk4-case-drawing { width:140px; stroke-width:2.5; }
+.rk4-case-quiz { border-top:var(--space-1) solid var(--brand); }
+.rk4-case-quiz [data-quiz-feedback]:not(:empty) { background:var(--soft); padding:var(--space-3); border-radius:var(--radius-control); }
+.rk4-case-quiz details { border-top:1px solid var(--border); }
+.rk4-case-bank { padding-block:0; }
+.rk4-case-bank nav { padding-bottom:var(--space-3); }
+.rk4-case-bank h3 { margin-block:var(--space-3) var(--space-1); }
+.rk4-case-bank a[aria-current] { border-color:transparent; border-inline-start:3px solid var(--brand); }
+.rk4-case-answer dd { max-width:76ch; line-height:var(--line-body); }
+.rk4-case-answer dt { margin-block-end:var(--space-1); }
+.rk4-cases :is(input,textarea,select,button,a,summary) { scroll-margin-block: 10rem; }
+.rk4-cases [data-media-atlas] { scroll-margin-top:10rem; }
+.media-pair { border-block:1px solid var(--border); padding-block:var(--space-2); }
+.media-columns { display:grid; gap:var(--space-4); }
+.media-columns section,.media-columns label { min-width:0; display:grid; align-content:start; gap:var(--space-2); }
+.media-columns select { width:100%; min-width:0; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-control); min-height:var(--height-control); }
+.media-columns p { margin-top:var(--space-3); }
+.plate-study { display:grid; gap:var(--space-2); }
+.plate-view { cursor:zoom-in; display:grid; justify-items:center; align-content:start; gap:var(--space-2); text-align:center; background:var(--soft); padding:var(--space-3); border-radius:var(--radius-control); flex:1 1 min(100%,8rem); min-width:0; }
+.plate-view svg { color:var(--brand); max-width:100%; height:auto; }
+.plate-view:has(:focus-visible) { outline:3px solid var(--focus); }
+.plate-view:has(:checked) { flex-basis:100%; cursor:zoom-out; }
+.plate-view input:checked + svg { width:11rem; }
+.plate-view small { color:var(--brand); font-size:var(--font-size-md); }
+.plate-view small::after { content:'＋ Увеличить'; }
+.plate-view:has(:checked) small::after { content:'− Уменьшить'; }
+.rk4-media-card:has([open]), .rk4-media-card[open] { border-color:var(--brand); }
+@media(min-width:761px) {
+  .media-columns { grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+}
+@media(max-width:760px) {
+  .rk4-case-heading label { width:100%; }
+  .rk4-cases .rk4-case-heading { gap:var(--space-2); }
+  .rk4-case-modes { scrollbar-width:thin; }
+  .rk4-cases .rk4-case-modes a { padding-inline:var(--space-2); }
+  .rk4-case-layout { gap:var(--space-2); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .rk4-case-tube svg,.plate-view svg { transition:transform .18s,width .18s; }
+  .rk4-case-tube[aria-pressed=true] svg { transform:translateY(calc(-1 * var(--space-1))); }
+}
+.case-tools { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); justify-content:space-between; }
+.case-picker[open] { width:100%; }
+.rk4-cases .case-tools p { font-size:var(--font-size-sm); }
+.rk4-case-modes { position:relative; }
+.rk4-case-modes a { position:relative; }
+.rk4-case-bank .bank-review[hidden] { display:none; }
+.rk4-case-bank .bank-review { font-weight:var(--weight-medium); color:var(--partial); }
+.diff-filter { display:flex; align-items:center; gap:var(--space-2); cursor:pointer; min-height:var(--height-control); }
+.diff-filter input { accent-color:var(--brand); width:var(--space-5); height:var(--space-5); }
+.diff-filter:has(:checked) + .rk4-case-diff .is-same { display:none; }
+.rk4-case-visual:has(.scope-note) .rk4-case-drawing { border:1px solid var(--brand); border-radius:50%; width:9rem; height:9rem; background:var(--surface); }
+.rk4-case-visual:has(.scope-note[open]) .rk4-case-drawing { width:min(100%,14rem); height:auto; aspect-ratio:1; }
+.scope-note summary { color:var(--brand); }
+@media (prefers-reduced-motion: reduce) {
+  .rk4-cases *, .practice-split *, .mint-reading * { transition:none; animation:none; scroll-behavior:auto; }
+}
+.lab-identity { display:flex; gap:var(--space-4); align-items:center; min-width:0; }
+.lab-identity img { flex:none; }
+.rk4-case-visual .rk4-case-tube svg path,.rk4-case-indicators svg path:first-child { fill:color-mix(in srgb,var(--brand) 9%,transparent); }
+.rk4-case-tube[aria-pressed=true] svg path { fill:color-mix(in srgb,var(--brand) 22%,transparent); }
+.rk4-case-tube[aria-pressed=true] { box-shadow:var(--mint-inset),var(--mint-lift); }
+.plate-view svg { filter:drop-shadow(0 3px 2px color-mix(in srgb,var(--brand) 15%,transparent)); }
+.rk4-cases .rk4-case-option:has(:checked) { box-shadow:inset 3px 0 var(--brand); }
+@media(max-width:760px) {
+  .lab-identity { gap:var(--space-2); }
+  .lab-identity img { width:clamp(3rem,16vw,4rem); height:auto; }
+  .lab-identity h1 { font-size:clamp(1.25rem,6.5vw,1.75rem); }
+}
