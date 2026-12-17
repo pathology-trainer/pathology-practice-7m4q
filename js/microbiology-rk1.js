@@ -159,10 +159,32 @@
             return link(id === 'all' ? '' : id, label + ' <span class="filter-count">' + count + '</span>', 'btn secondary', id === filter);
           }).join('') +
           (studyCards ? link('tables', 'Сводная таблица', 'btn secondary') : '') +
-          '</nav><section class="list micro-rk-list" aria-label="' + (studyCards ? 'Карточки препаратов' : 'Вопросы коллоквиума') + '">' + (visible.length
+          '</nav><input class="rk-find" type="search" enterkeyhint="go" aria-label="Номер или тема в этом списке" placeholder="Номер или тема в этом списке"><p role="status" class="rk-empty" hidden>Совпадений нет. Проверьте номер или фильтр.</p><section class="list micro-rk-list" aria-label="' + (studyCards ? 'Карточки препаратов' : 'Вопросы коллоквиума') + '">' + (visible.length
             ? visible.map(question => link(question.number, '<span>' + question.number + '</span><span class="details">' +
               escape(question.official_question) + '</span>' + badge(progress.get(question.id)), 'listrow')).join('')
             : '<p class="card">В этой категории пока нет ' + (studyCards ? 'карточек' : 'вопросов') + '.</p>') + '</section>';
+        const field = main.querySelector('.rk-find');
+        if (field && visible.length) {
+          const rows = [...main.querySelectorAll('.micro-rk-list .listrow')];
+          const clean = text => text.toLowerCase().replaceAll('ё', 'е').trim();
+          function narrow() {
+            const term = clean(field.value).replace(/^№\s*/, '');
+            rows.forEach((row, i) => {
+              row.hidden = /^\d+$/.test(term) ? visible[i].number !== Number(term)
+                : !clean(visible[i].official_question).includes(term);
+            });
+            main.querySelector('.rk-empty').hidden = rows.some(row => !row.hidden);
+          }
+          field.value = history.state?.listQuery || '';
+          narrow();
+          field.addEventListener('input', () => {
+            history.replaceState({...history.state, listQuery:field.value}, '');
+            narrow();
+          });
+          field.addEventListener('keydown', event => {
+            if (event.key === 'Enter') rows.find(row => !row.hidden)?.click();
+          });
+        } else if (field) field.hidden = true;
         return;
       }
 

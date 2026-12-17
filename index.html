@@ -29,19 +29,18 @@
   <div id="mint-page">
     <aside class="mint-sidebar" id="mint-sidebar">
         <a class="mint-brand" href="#home" aria-label="МедЗачёт — главная"><span class="mint-brand-visual" aria-hidden="true"><img class="mint-brand-art mint-logo theme-light" src="assets/mint/brand/logo-light.svg" alt="" width="500" height="112"><img class="mint-brand-art mint-logo theme-dark" src="assets/mint/brand/logo-dark.svg" alt="" width="500" height="112"></span><small aria-hidden="true">Учебная платформа</small></a>
-        <nav class="nav" aria-label="Основная навигация"><button type="button" data-view="home" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#home"></use></svg>Главная</button><button type="button" data-view="catalog" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#courses"></use></svg>Курсы</button><button type="button" data-view="progress" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#progress"></use></svg>Прогресс</button></nav>
+        <nav class="nav" aria-label="Основная навигация"><button type="button" data-view="home" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#home"></use></svg>Главная</button><button type="button" data-view="catalog" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#courses"></use></svg>Предметы</button><button type="button" data-view="progress" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#progress"></use></svg>Прогресс</button></nav>
         <details class="mint-catalog-tree" open>
           <summary>Дисциплины<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
           <div class="subnav">
-            <details open><summary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#microscope"></use></svg>Патология<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
+            <details><summary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#microscope"></use></svg>Патология<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
               <button class="child" type="button" data-view="pathology">Рубежные контроли</button>
               <ul class="mint-tree-list"><li><a href="rk1.html">РК 1</a></li><li><a href="rk2.html">РК 2</a></li><li><a href="rk3.html">РК 3</a></li></ul>
             </details>
-            <details open><summary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#microbe"></use></svg>Микробиология<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
-              <a class="child" href="#microbiology" data-view="microbiology">Обзор дисциплины</a>
-              <a class="child" href="#microbiology/theory" data-view="microbiology" data-mode="theory">Теоретические вопросы</a>
-              <a class="child" href="#microbiology/clinical" data-view="microbiology" data-mode="clinical">Клинические задачи</a>
-              <a class="child" href="#microbiology/materials" data-view="microbiology" data-mode="materials">Учебные материалы</a>
+            <details><summary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#microbe"></use></svg>Микробиология<svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#chevron-down"></use></svg></summary>
+              <a class="child" href="#microbiology" data-view="microbiology">Рубежные контроли</a>
+              <a class="child" href="#micro-rk1" data-view="micro-rk1">РК-1 · III семестр</a>
+              <a class="child" href="#micro-rk4" data-view="micro-rk4">РК-4 · V семестр</a>
             </details>
           </div>
         </details>
@@ -50,17 +49,25 @@
       <header class="mint-topbar">
         <div class="mobilebrand"><button class="iconbtn" id="mint-open" aria-label="Открыть меню" aria-haspopup="dialog" type="button"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#menu"></use></svg></button><a class="mint-mobile-brand-link" href="#home" aria-label="МедЗачёт — главная"><span class="mint-brand-visual mint-brand-responsive" aria-hidden="true"><img class="mint-brand-art mint-logo theme-light" src="assets/mint/brand/logo-light.svg" alt="" width="500" height="112"><img class="mint-brand-art mint-logo theme-dark" src="assets/mint/brand/logo-dark.svg" alt="" width="500" height="112"><img class="mint-brand-art mint-mark theme-light" src="assets/mint/brand/mark-light.svg" alt="" width="160" height="128"><img class="mint-brand-art mint-mark theme-dark" src="assets/mint/brand/mark-dark.svg" alt="" width="160" height="128"></span></a></div>
         <form class="search search-wrap" role="search">
-          <div class="searchbox"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#search"></use></svg><input id="site-search" type="search" spellcheck="false" placeholder="Найти предмет, тему или РК" aria-label="Поиск по учебным материалам" aria-controls="search-results" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></div>
-          <div class="searchresult" id="search-results" hidden></div>
+          <div class="searchbox"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#search"></use></svg><input id="site-search" type="search" spellcheck="false" placeholder="Вопрос, задача, препарат или среда" aria-label="Поиск по учебным материалам" aria-controls="search-results" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></div>
+          <div class="searchresult" id="search-results" hidden>
+            <label class="search-filter">Показывать
+              <select id="search-kind"><option value="">Все материалы</option>
+                <option>Вопросы</option><option>Задачи</option><option>Среды</option>
+                <option>Препараты</option><option>Таблицы</option><option>Статьи</option><option>Разделы</option>
+              </select>
+            </label>
+            <div id="search-hits"></div>
+          </div>
           <span class="mint-sr" id="mint-search-status" role="status"></span>
         </form>
         <div class="mint-theme-control" data-mint-theme-control></div>
         <a class="mint-profile-link" href="#profile" data-view="profile" aria-label="Профиль"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#user"></use></svg></a>
       </header>
       <p class="mint-offline" id="networkPill" role="status" hidden></p>
-      <main class="mint-main" id="main" tabindex="-1"><div id="main-inner"></div><aside id="rail-inner" class="mint-rail" aria-label="Оглавление"></aside></main>
+      <main class="mint-main" id="main" tabindex="-1"><div><button class="textbtn" id="return-search" type="button" hidden>← К результатам поиска</button><div id="main-inner"></div></div><aside id="rail-inner" class="mint-rail" aria-label="Оглавление"></aside></main>
     </div>
-    <nav class="mobilebar" aria-label="Основная навигация на телефоне"><button type="button" data-view="catalog" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#courses"></use></svg>Курсы</button><button type="button" data-view="home" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#home"></use></svg>Главная</button><button type="button" data-view="progress" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#progress"></use></svg>Прогресс</button></nav>
+    <nav class="mobilebar" aria-label="Основная навигация на телефоне"><button type="button" data-view="catalog" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#courses"></use></svg>Предметы</button><button type="button" data-view="home" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#home"></use></svg>Главная</button><button type="button" data-view="progress" data-primary><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#progress"></use></svg>Прогресс</button></nav>
   </div>
   <dialog id="mint-drawer" class="mint-drawer" aria-labelledby="mint-drawer-title">
     <div class="mint-drawer-head"><strong id="mint-drawer-title">МедЗачёт</strong><button class="iconbtn" id="mint-close" type="button" aria-label="Закрыть меню"><svg class="ico" aria-hidden="true"><use href="assets/mint/icons.svg#close"></use></svg></button></div>
@@ -70,6 +77,7 @@
   <script src="js/microbiology-rk1.js"></script>
   <script src="js/microbiology-culture-media.js"></script>
   <script src="js/microbiology-rk4-cases.js"></script>
+  <script src="js/material-search.js"></script>
   <script src="js/catalog.js"></script>
   <div class="toast" id="toast" role="status"></div>
   <dialog class="install-dialog" id="installDialog" aria-labelledby="installTitle">

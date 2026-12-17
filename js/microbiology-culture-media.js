@@ -122,9 +122,10 @@
       </form>`).join('') : '<p>Нет ошибок для повторения.</p>'}</section>`;
   }
 
-  function atlas(data) {
+  function atlas(data, standalone = false) {
+    const heading = standalone ? 'h1' : 'h2';
     const types = [...new Set(data.media.flatMap(medium => medium.types))].sort((a, b) => a.localeCompare(b, 'ru'));
-    return `<section class="rk4-case-panel rk4-media" data-media-atlas><h2>Питательные среды</h2>
+    return `<section class="rk4-case-panel rk4-media" data-media-atlas><${heading}>Питательные среды</${heading}>
       <p class="rk4-case-muted">Учебный справочник. Материалы на проверке.</p>
       ${comparison(data)}
       <div class="rk4-media-controls">

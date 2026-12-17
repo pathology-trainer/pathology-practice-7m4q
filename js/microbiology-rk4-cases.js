@@ -2,7 +2,7 @@
   const base = '#micro-rk4/cases';
   const storagePrefix = 'medzachet.microbiology.s05.rk04.cases.v1.';
   const modes = {
-    lab: 'Лаборатория', compare: 'Сравнение', atlas: 'Атлас связей',
+    lab: 'Разбор', compare: 'Сравнение', atlas: 'Атлас связей',
     exam: 'Экзамен', repeat: 'Повторение'
   };
   const ratings = { yes: 'Воспроизвёл', partial: 'Частично', no: 'Пропустил или ошибся' };
@@ -53,7 +53,7 @@
     const resumeMode = mode === 'repeat' && !needsReview(read(item), fields) ? 'lab' : mode;
     learningActivity.record({
       disciplineId: 'microbiology', sectionId: 's05-rk04-cases', materialId: item.case_id,
-      discipline: 'Микробиология', section: `Ситуационные задачи РК-4 · № ${item.number}`,
+      discipline: 'Микробиология', section: `Клинические задачи РК-4 · № ${item.number}`,
       type: modes[resumeMode], icon: 'clinical', href: href(resumeMode, item, other), action: 'Продолжить',
       progress: {
         label: 'Воспроизведены все критерии',
@@ -175,7 +175,7 @@
 
   function bank(item, data) {
     return `<details ${window.matchMedia('(min-width: 1101px)').matches ? 'open' : ''} class="rk4-case-panel rk4-case-bank">
-      <summary>Банк задач</summary>
+      <summary>Задачи по темам</summary>
       <nav aria-label="Задачи по группам">${data.groups.map(group => `<section>
         <h3>${escape(group.name)}</h3>
         ${data.cases.filter(entry => entry.group === group.id).map(entry => `<a href="${href('lab', entry)}"
@@ -192,7 +192,7 @@
       ${bank(item, data)}
       <div class="rk4-case-panel rk4-case-workbench">
         <div class="rk4-case-row"><h2>№ ${item.number}. ${escape(item.name)}</h2>
-          <a class="btn secondary" href="${href('exam', item)}">К экзамену</a></div>
+        </div>
         ${raw(item)}
         <h3>Исследование</h3>
         <dl class="rk4-case-meta"><div><dt>Материал</dt><dd>${escape(item.visual.sample)}</dd></div>
@@ -294,13 +294,13 @@ ${escape(draft.text?.[key])}</textarea>
     let comparison;
     let content;
     if (mode === 'atlas') {
-      content = (segment === 'media' && data.media
-        ? '<a href="#micro-rk4/cases/atlas">← К диагностическим связям</a>' : atlas(data)) + (data.media ? window.cultureMedia.atlas(data.media) :
+      content = (segment === 'media'
+        ? '' : atlas(data)) + (data.media ? window.cultureMedia.atlas(data.media, segment === 'media') :
         (data.media === null ? '<p role="status">Справочник сред временно недоступен.</p>' : ''));
     } else if (!item) {
       content = `<section class="rk4-case-panel"><h2>Нет задач на повторение</h2>
         <p>Здесь появятся плановые повторения, ошибки самопроверки и критерии, которые удалось воспроизвести лишь частично.</p>
-        <a class="btn secondary" href="${href('lab', data.cases[0])}">К лаборатории</a></section>`;
+        <a class="btn secondary" href="${href('lab', data.cases[0])}">К разбору</a></section>`;
     } else if (mode === 'lab') {
       content = lab(item, data);
     } else if (mode === 'compare') {
@@ -328,18 +328,23 @@ ${escape(draft.text?.[key])}</textarea>
     </nav>` : '';
 
     main.innerHTML = trail + `<div class="rk4-cases">
-      <header class="intro rk4-case-heading"><div class="lab-identity"><img src="assets/mint/rack.svg" width="80" height="72" alt=""><p>Ситуационные задачи</p>
-        <h1>Диагностическая лаборатория</h1></div>
-        <label>Воспроизведены все критерии <b data-case-count>${completed} / ${data.cases.length}</b>
+      ${mode === 'atlas' ? (segment === 'media' && data.media ? '' : '<h1>Справочные материалы</h1>') : `
+      <header class="intro rk4-case-heading"><div class="lab-identity"><img src="assets/mint/rack.svg" width="80" height="72" alt="">
+        <h1>Клинические задачи</h1></div>
+        <label>Решено <b data-case-count>${completed} / ${data.cases.length}</b>
           <progress class="micro-rk-progress" data-case-progress value="${completed}" max="${data.cases.length}"></progress></label>
       </header>
-      <nav class="rk4-case-modes" aria-label="Режимы ситуационных задач">${Object.entries(modes).map(([key, label]) =>
-        `<a href="${href(key, ['atlas', 'repeat'].includes(key) ? null : item)}"
-          ${key === mode ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+      <nav class="rk4-case-modes" aria-label="Режим задачи">${['lab','compare','exam'].map(key =>
+        `<a href="${href(key, item)}"
+          ${key === mode ? 'aria-current="page"' : ''}>${modes[key]}</a>`).join('')}</nav>`}
       ${numberNav ? `<div class="case-tools"><details class="case-picker"><summary>Номера задач</summary>${numberNav}</details>` : ''}
       ${segment === 'atlas' && data.media ? '<a class="btn secondary media-jump" href="#micro-rk4/cases/media">Питательные среды и упражнения →</a>' : ''}
       ${item && mode !== 'atlas' ? `<p class="rk4-case-muted" data-case-state>Задача № ${item.number} ·
         ${statusLabels[studyStatus(progress, fields)]}</p></div>` : ''}
+      ${item && mode !== 'atlas' ? `<div class="case-shortcuts">
+        <a href="#micro-rk4/cases/bank">Все задачи</a>
+        <a data-reference href="#micro-rk4/cases/media">Справочник сред</a>
+      </div>` : ''}
       ${content}${pager}
       ${mode === 'repeat' && data.media ? window.cultureMedia.exercises(data.media, true) : ''}
     </div>`;
@@ -392,7 +397,7 @@ ${escape(draft.text?.[key])}</textarea>
         });
         feedback.innerHTML = quizFeedback(item, selected) + (correct
           ? ' Повторение ' + new Date(read(item).nextReview || Date.now() + days * 86400000).toLocaleDateString('ru-RU') + '.'
-          : ' Вернитесь к заданию в разделе «Повторение».');
+          : ' Попробуйте решить эту задачу ещё раз.');
         refreshStatus();
       } else if (button.hasAttribute('data-case-reveal')) {
         const draft = read(item)[mode] || {};

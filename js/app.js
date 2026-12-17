@@ -840,7 +840,17 @@
     if (initialMode === "training" || initialMode === "exam") renderSettings(initialMode);
     else if (initialMode === "resume") resumeSession();
     else if (initialMode === "mistakes") startMistakes();
-    else if (initialMode === "bank") renderQuestionBank();
+    else if (initialMode === "bank") {
+      renderQuestionBank();
+      const id = new URLSearchParams(window.location.search).get("question");
+      if (id && /^\d+$/.test(id)) {
+        const card = app.querySelector('[data-bank-id="' + id + '"]');
+        if (card) {
+          card.open = true;
+          card.querySelector("summary").scrollIntoView({block:"center"});
+        }
+      }
+    }
     else renderHome();
   }
 })();

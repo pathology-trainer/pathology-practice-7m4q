@@ -143,3 +143,14 @@ test('scheduled recall is hidden until due and does not reveal a saved answer', 
     assert.ok(label.includes(option));
   }
 });
+
+test('case tabs keep the active number and omit legacy modes', () => {
+  const ui = harness();
+  for (const mode of ['lab', 'compare', 'exam']) {
+    const html = ui.render(mode, '6');
+    const nav = html.match(/<nav class="rk4-case-modes"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    assert.deepEqual([...nav.matchAll(/href="#micro-rk4\/cases\/([^"]+)"/g)].map(m => m[1]),
+      ['lab/6','compare/6','exam/6']);
+    assert.doesNotMatch(html, /cases\/(atlas|repeat)/);
+  }
+});
